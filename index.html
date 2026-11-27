@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>멸치 해부 실험 보고서</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&amp;family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans+KR:wght@400;500;700&amp;display=swap">
+<style>
+:root {
+  /* 표본 기록지: 차가운 회청색 종이 위의 바다 잉크. 해부도는 늘 밝은 해부 접시(plate) 위에 놓인다. 위에서 아래로 단계가 이어지는 한 줄 기록지. */
+  --paper: #eef2f3;
+  --surface: #fbfcfc;
+  --ink: #152a39;
+  --muted: #536877;
+  --line: #d2dce1;
+  --accent: #1c6286;
+  --accent-ink: #ffffff;
+  --accent-soft: #dcebf3;
+  --ok: #2b744a;
+  --ok-soft: #dff0e5;
+  --warn: #93590b;
+  --warn-soft: #f8ecd6;
+  --danger: #a3342b;
+  --plate: #f9faf8;
+  --plate-ink: #1b2c38;
+  --plate-line: #7b8d98;
+  --font-display: "Gowun Batang", "Nanum Myeongjo", "AppleMyungjo", serif;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0d171e;
+    --surface: #13212a;
+    --ink: #e2eaee;
+    --muted: #9ab0bc;
+    --line: #273a46;
+    --accent: #74b8da;
+    --accent-ink: #082130;
+    --accent-soft: #17323f;
+    --ok: #74c99a;
+    --ok-soft: #15302a;
+    --warn: #e7b062;
+    --warn-soft: #382913;
+    --danger: #f08a7e;
+    --plate: #e8edee;
+    --plate-ink: #1b2c38;
+    --plate-line: #687b86;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0d171e;
+  --surface: #13212a;
+  --ink: #e2eaee;
+  --muted: #9ab0bc;
+  --line: #273a46;
+  --accent: #74b8da;
+  --accent-ink: #082130;
+  --accent-soft: #17323f;
+  --ok: #74c99a;
+  --ok-soft: #15302a;
+  --warn: #e7b062;
+  --warn-soft: #382913;
+  --danger: #f08a7e;
+  --plate: #e8edee;
+  --plate-ink: #1b2c38;
+  --plate-line: #687b86;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 16px/1.65 var(--font-body);
+}
+.wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.25; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+a { color: var(--accent); }
+button { font: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 머리말 */
+.masthead { background: var(--surface); border-bottom: 1px solid var(--line); padding: 40px 0 30px; }
+.masthead-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 28px; align-items: end; }
+.kicker { font: 500 13px/1 var(--font-mono); letter-spacing: .06em; color: var(--accent); margin-bottom: 14px; }
+h1 { font-size: clamp(30px, 5.2vw, 46px); }
+.lede { color: var(--muted); max-width: 58ch; margin-top: 12px; }
+.tag {
+  position: relative; border: 1.5px solid var(--ink); border-radius: 6px 12px 12px 6px;
+  padding: 12px 16px 12px 26px; font: 500 12.5px/1.75 var(--font-mono); background: var(--paper); min-width: 230px;
+}
+.tag::before {
+  content: ""; position: absolute; left: 9px; top: 50%; width: 9px; height: 9px; transform: translateY(-50%);
+  border: 1.5px solid var(--ink); border-radius: 50%; background: var(--surface);
+}
+.tag em { font-style: italic; }
+.tag span { color: var(--muted); }
+@media (max-width: 700px) { .masthead-grid { grid-template-columns: 1fr; } .tag { justify-self: start; } }
+
+/* 진행 막대 */
+.bar { position: sticky; top: 0; z-index: 30; background: var(--surface); background: color-mix(in srgb, var(--surface) 93%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.bar-inner { display: flex; gap: 10px 14px; align-items: center; padding-top: 9px; padding-bottom: 9px; flex-wrap: wrap; }
+.stats { display: flex; gap: 6px; flex-wrap: wrap; }
+.stat { font: 500 12.5px/1 var(--font-mono); padding: 7px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stat b { font-weight: 500; color: var(--accent); }
+.stat.done { background: var(--ok-soft); }
+.stat.done b { color: var(--ok); }
+.jump { display: flex; gap: 2px; overflow-x: auto; margin-left: auto; scrollbar-width: none; max-width: 100%; }
+.jump::-webkit-scrollbar { display: none; }
+.jump button { border: 0; background: transparent; color: var(--muted); padding: 6px 9px; border-radius: 7px; cursor: pointer; font-size: 14px; white-space: nowrap; }
+.jump button:hover { background: var(--accent-soft); color: var(--ink); }
+
+/* 단계 구역 */
+section { padding: 46px 0 6px; scroll-margin-top: 100px; }
+.sec-head { display: flex; gap: 14px; align-items: baseline; border-bottom: 1.5px solid var(--ink); padding-bottom: 10px; margin-bottom: 18px; }
+.sec-no { font: 500 14px/1 var(--font-mono); color: var(--accent); }
+h2 { font-size: 26px; }
+.sec-sub { color: var(--muted); max-width: 66ch; margin-bottom: 20px; }
+h3 { font-size: 18px; margin-bottom: 10px; }
+
+/* 실험 안내 */
+.guide-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; }
+@media (max-width: 760px) { .guide-grid { grid-template-columns: 1fr; gap: 24px; } }
+.goal { font-size: 17px; border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; margin-bottom: 22px; }
+.mat { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; }
+.mat li { padding: 7px 0; border-bottom: 1px dashed var(--line); display: flex; gap: 10px; }
+.mat li::before { content: "□"; color: var(--accent); font-family: var(--font-mono); }
+.steps { list-style: none; padding: 0; margin: 0; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.steps li::before { content: counter(s, decimal-leading-zero); font: 500 14px/1.65 var(--font-mono); color: var(--accent); grid-row: span 2; }
+.steps b { font-weight: 700; }
+.steps span { color: var(--muted); }
+.note { margin-top: 24px; background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 14px 16px; border-radius: 0 10px 10px 0; }
+.note h3 { font-family: var(--font-body); font-size: 15px; color: var(--warn); margin-bottom: 6px; }
+.note ul { margin: 0; padding-left: 18px; }
+.note li { margin: 2px 0; }
+
+/* 해부도 */
+.plate { background: var(--plate); color: var(--plate-ink); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.plate-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-bottom: 1px solid #d7dfe3; }
+.plate-cap { font: 500 12.5px/1.4 var(--font-mono); color: #4d606c; }
+.seg { display: inline-flex; border: 1px solid var(--plate-line); border-radius: 9px; overflow: hidden; }
+.seg button { border: 0; background: transparent; color: var(--plate-ink); padding: 7px 14px; cursor: pointer; font-size: 14px; }
+.seg button[aria-pressed="true"] { background: var(--plate-ink); color: var(--plate); }
+.fig-scroll { overflow-x: auto; }
+#fish { display: block; width: 100%; min-width: 760px; height: auto; }
+#fish .lbl { cursor: pointer; }
+#fish .lbl text { font: 500 19px var(--font-body); fill: #1b2c38; text-anchor: middle; }
+#fish .lbl line { stroke: #7b8d98; stroke-width: 1.2; }
+#fish .lbl circle { fill: #1b2c38; }
+#fish .lbl .chk { fill: #2b744a; font-weight: 700; }
+#fish .lbl.on text { fill: #1c6286; font-weight: 700; }
+#fish .lbl.on line { stroke: #1c6286; stroke-width: 2.2; }
+#fish .lbl.on circle { fill: #1c6286; }
+#fish .lbl:focus { outline: none; }
+#fish .lbl:focus-visible text { text-decoration: underline; }
+#fish .part { cursor: pointer; transition: opacity .2s; }
+#fish.mode-out #bodyShape { fill: url(#skin); }
+#fish.mode-in #bodyShape { fill: url(#flesh); }
+#fish.has-sel .part:not(.on):not(.body) { opacity: .42; }
+#fish .part.on { filter: url(#glow); }
+#fish.mode-in .outer-only, #fish.mode-out .inner-only { display: none; }
+#fish.mode-in .fins .part { pointer-events: none; opacity: .45; }
+#fish.mode-out .body { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { #fish .part { transition: none; } }
+
+.below { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; margin-top: 16px; align-items: start; }
+@media (max-width: 860px) { .below { grid-template-columns: 1fr; } }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 12px 6px 9px; cursor: pointer; font-size: 14px; }
+.chip i { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0,0,0,.35); display: inline-block; flex: none; }
+.chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); font-weight: 500; }
+.chip .ck { color: var(--ok); font-weight: 700; }
+.info { background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 4px 4px 12px 12px; padding: 16px 18px; }
+.info h3 { font-size: 22px; margin-bottom: 4px; }
+.info .latin { font: 500 12px/1.4 var(--font-mono); color: var(--muted); margin-bottom: 10px; }
+.info dl { margin: 0; display: grid; gap: 8px; }
+.info dt { font: 500 12px/1.3 var(--font-mono); color: var(--accent); letter-spacing: .03em; }
+.info dd { margin: 0; }
+.info .empty { color: var(--muted); }
+.info .btn { margin-top: 14px; width: 100%; justify-content: center; }
+
+/* 입력 */
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px 16px; }
+.field label, .field .lab { display: block; font-weight: 500; font-size: 14px; margin-bottom: 6px; }
+.field small { color: var(--muted); font-weight: 400; }
+input[type="text"], input[type="number"], input[type="date"], select, textarea {
+  width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; min-height: 44px;
+}
+textarea { min-height: 112px; resize: vertical; line-height: 1.6; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+.sub-block { margin-top: 30px; }
+.howto { margin-top: 12px; background: var(--accent-soft); border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0; padding: 14px 16px; }
+.howto-title { font-weight: 700; margin-bottom: 6px; }
+.howto ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.howto li b { margin-right: 6px; }
+.howto-note { margin-top: 8px; color: var(--muted); font-size: 14px; }
+.caution { margin-top: 18px; color: var(--warn); font-size: 14.5px; font-weight: 500; }
+.caution::before { content: "! "; font-family: var(--font-mono); }
+.micro-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+@media (max-width: 760px) { .micro-grid { grid-template-columns: 1fr; } }
+.micro-card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 12px; align-content: start; }
+.micro-card h3 { margin: 0; }
+.attach-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 760px) { .attach-grid { grid-template-columns: 1fr; } }
+.attach { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 10px; align-content: start; }
+.attach h3 { margin: 0; display: grid; gap: 4px; font-size: 17px; }
+.attach-tip { color: var(--muted); font-size: 14px; }
+.slot-body { display: grid; gap: 10px; }
+.slot-body .drop { margin-top: 0; }
+.slot-img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #1d2a31; border-radius: 8px; }
+
+.fin-table { width: 100%; border-collapse: collapse; }
+.fin-table th, .fin-table td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: middle; }
+.fin-table th { font: 500 12.5px/1.3 var(--font-mono); color: var(--muted); }
+.fin-table td:last-child { width: 130px; }
+.fin-table .pos { color: var(--muted); font-size: 14px; }
+
+.organ-list { border-top: 1px solid var(--line); }
+.organ-row { display: grid; grid-template-columns: 112px 200px minmax(0, 1fr); gap: 10px 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.organ-row .nm { display: flex; gap: 9px; align-items: flex-start; }
+.organ-row .nm i { width: 13px; height: 13px; border-radius: 50%; border: 1px solid rgba(0,0,0,.35); margin-top: 5px; flex: none; }
+.organ-row .nm b { display: block; font-weight: 700; line-height: 1.4; }
+.organ-row .nm small { color: var(--muted); font-size: 12.5px; line-height: 1.4; display: block; }
+.found { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--surface); font-size: 14px; user-select: none; min-height: 44px; }
+.found input { width: 18px; height: 18px; accent-color: var(--ok); margin: 0; }
+.found:has(input:checked) { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); font-weight: 500; }
+@media (max-width: 640px) {
+  .organ-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .organ-row .nm { grid-column: 1; grid-row: 1; }
+  .organ-row .found { grid-column: 2; grid-row: 1; }
+  .organ-row input[type="text"] { grid-column: 1 / -1; }
+}
+
+/* 사진 */
+.photo-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 9px; padding: 11px 16px; min-height: 44px; font-weight: 500; font-size: 15px; line-height: 1.2; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); cursor: pointer; text-decoration: none; }
+.btn:hover { filter: brightness(1.06); }
+.btn.ghost { background: transparent; color: var(--accent); }
+.btn.quiet { background: transparent; color: var(--muted); border-color: var(--line); }
+.btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+.vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tips { margin-top: 14px; color: var(--muted); font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.tips span::before { content: "· "; color: var(--accent); }
+.drop { margin-top: 16px; border: 1.5px dashed var(--plate-line); border-radius: 12px; padding: 26px 18px; text-align: center; color: var(--muted); background: var(--surface); }
+.drop.over { border-color: var(--accent); background: var(--accent-soft); }
+.photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-top: 16px; }
+.photo-card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+.photo-card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #c9d3d8; }
+.pc-body { padding: 10px; display: grid; gap: 8px; }
+.pc-tools { display: flex; gap: 6px; }
+.pc-tools button { flex: 1; border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 7px; padding: 7px 4px; cursor: pointer; font-size: 13px; min-height: 36px; }
+.pc-tools button:hover { color: var(--ink); border-color: var(--plate-line); }
+.pc-tools .del { color: var(--danger); }
+.pc-num { font: 500 12px/1 var(--font-mono); color: var(--accent); }
+.save-state { margin-top: 10px; font-size: 13px; color: var(--muted); }
+.save-state.bad { color: var(--warn); }
+
+/* 비교·생각 */
+.cmp { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.cmp th, .cmp td { border-bottom: 1px solid var(--line); padding: 8px 6px; vertical-align: top; text-align: left; }
+.cmp thead th { font: 500 12.5px/1.3 var(--font-mono); color: var(--muted); }
+.cmp tbody th { font-weight: 500; font-size: 14.5px; width: 28%; padding-top: 18px; }
+.cmp-wrap { overflow-x: auto; }
+.cmp-wrap table { min-width: 560px; }
+.q { margin-top: 22px; }
+.q label { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; font-weight: 500; margin-bottom: 8px; }
+.q label span:first-child { font: 500 14px/1.65 var(--font-mono); color: var(--accent); }
+
+/* 마무리 */
+.check-list { list-style: none; padding: 0; margin: 0 0 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+.check-list li { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 9px; background: var(--warn-soft); color: var(--ink); font-size: 14.5px; }
+.check-list li::before { content: "!"; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--warn); color: var(--surface); font: 700 13px/1 var(--font-mono); flex: none; }
+.check-list li.ok { background: var(--ok-soft); }
+.check-list li.ok::before { content: "✓"; background: var(--ok); }
+.out-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.submit-box { background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 4px 4px 12px 12px; padding: 18px; margin-bottom: 28px; display: grid; gap: 12px; }
+.submit-box h3 { margin: 0; }
+.submit-note { color: var(--muted); font-size: 14.5px; max-width: 70ch; }
+.submit-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.submit-row .field { flex: 1 1 220px; max-width: 320px; }
+.submit-row input { text-transform: uppercase; letter-spacing: .08em; font-family: var(--font-mono); }
+.submit-status { font-size: 15px; min-height: 1.4em; }
+.submit-status.ok { color: var(--ok); font-weight: 500; }
+.submit-status.bad { color: var(--danger); font-weight: 500; }
+.save-title { font-size: 17px; margin-bottom: 10px; }
+.out-note { margin-top: 12px; color: var(--muted); font-size: 14px; max-width: 70ch; }
+.preview { margin-top: 20px; display: grid; gap: 16px; justify-items: center; }
+.preview img { width: 100%; max-width: 620px; border: 1px solid var(--line); box-shadow: 0 6px 22px rgba(10, 30, 45, .14); background: #fff; }
+.preview p { color: var(--muted); font-size: 13.5px; }
+.copybox { margin-top: 14px; }
+.copybox textarea { min-height: 220px; font-size: 14px; }
+details.teacher { margin-top: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+details.teacher summary { cursor: pointer; font-weight: 500; }
+details.teacher ul { margin: 10px 0 2px; padding-left: 18px; color: var(--muted); }
+details.teacher li { margin: 4px 0; }
+
+footer { margin-top: 56px; padding: 26px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; }
+footer ul { margin: 8px 0 0; padding-left: 18px; }
+footer li { margin: 3px 0; }
+
+#toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 11px 16px; border-radius: 10px; font-size: 14.5px; max-width: min(92vw, 520px); box-shadow: 0 8px 24px rgba(0,0,0,.25); z-index: 50; opacity: 0; pointer-events: none; transition: opacity .2s; }
+#toast.show { opacity: 1; }
+
+@media print {
+  body { background: #fff; }
+  body * { visibility: hidden; }
+  #preview, #preview * { visibility: visible; }
+  #preview { position: absolute; left: 0; top: 0; width: 100%; margin: 0; display: block; }
+  #preview img { width: 100%; max-width: none; border: 0; box-shadow: none; page-break-after: always; break-after: page; }
+  #preview p { display: none; }
+  @page { size: A4; margin: 0; }
+}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap masthead-grid">
+    <div>
+      <p class="kicker">과학 탐구 실험 보고서</p>
+      <h1>멸치 해부 실험 보고서</h1>
+      <p class="lede">말린 멸치를 손으로 해부해 겉모습과 몸속 기관을 찾고, 사진과 함께 결과를 정리해요. 다 쓰면 맨 아래에서 선생님께 제출해요.</p>
+    </div>
+    <div class="tag" aria-label="관찰 대상">
+      관찰 대상 · 멸치<br>
+      <em>Engraulis japonicus</em><br>
+      <span>청어목 멸치과 · 말린 멸치(대멸)</span>
+    </div>
+  </div>
+</header>
+
+<nav class="bar" aria-label="보고서 진행 상황">
+  <div class="wrap bar-inner">
+    <div class="stats" aria-live="polite">
+      <span class="stat" id="statOrgans">찾은 기관 <b>0</b>/15</span>
+      <span class="stat" id="statPhotos">사진 <b>0</b>/2</span>
+      <span class="stat" id="statFields">작성 <b>0</b>/12</span>
+    </div>
+    <div class="jump">
+      <button type="button" data-go="sec-guide">실험 안내</button>
+      <button type="button" data-go="sec-diagram">해부도</button>
+      <button type="button" data-go="sec-info">기본 정보</button>
+      <button type="button" data-go="sec-observe">관찰 기록</button>
+      <button type="button" data-go="sec-micro">현미경</button>
+      <button type="button" data-go="sec-photos">사진</button>
+      <button type="button" data-go="sec-think">생각 정리</button>
+      <button type="button" data-go="sec-finish">저장·제출</button>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 01 실험 안내 -->
+<section id="sec-guide">
+  <div class="sec-head"><span class="sec-no">01</span><h2>실험 안내</h2></div>
+  <div class="guide-grid">
+    <div>
+      <h3>탐구 목표</h3>
+      <p class="goal" id="goalText">말린 멸치를 해부하여 겉모습과 몸속 기관의 위치·생김새를 관찰하고, 각 기관이 하는 일을 사람의 몸과 비교할 수 있다.</p>
+      <h3>준비물</h3>
+      <ul class="mat">
+        <li>국물용 큰 멸치(대멸) 2~3마리</li>
+        <li>멸치 해부판 (없으면 흰 종이)</li>
+        <li>이쑤시개, 핀셋</li>
+        <li>돋보기</li>
+        <li>광학 현미경, 받침 유리, 덮개 유리</li>
+        <li>스포이트와 물, 거름종이</li>
+        <li>물티슈</li>
+        <li>따뜻한 물을 담은 작은 컵 (선택)</li>
+        <li>사진 찍을 스마트폰이나 태블릿</li>
+      </ul>
+    </div>
+    <div>
+      <h3>실험 과정</h3>
+      <ol class="steps" id="stepList">
+        <li><b>겉모습 관찰하기</b><span>몸의 색과 생김새를 살펴보고, 지느러미의 종류와 개수를 세어요.</span></li>
+        <li><b>머리 떼어 내기</b><span>머리와 몸통이 이어진 곳을 손으로 살짝 꺾어 떼어 내요. 심장이 머리 쪽에 붙어 나오는지도 확인해요.</span></li>
+        <li><b>머리 반으로 가르기</b><span>머리를 좌우로 살살 벌려 뇌, 이석, 수정체, 아가미, 아가미빗살을 찾아요. 작은 기관이 떨어지지 않게 해부판 위에서 해요.</span></li>
+        <li><b>몸통 가르기</b><span>등 쪽에 손톱이나 이쑤시개를 넣어 몸통을 반으로 벌려요. 척추와 그 위아래의 척수·혈관을 확인해요.</span></li>
+        <li><b>내장 꺼내기</b><span>간, 위, 장, 생식소를 이쑤시개로 하나씩 떼어 내요. 너무 바스러지면 따뜻한 물에 잠깐 불려요.</span></li>
+        <li><b>배열하고 촬영하기</b><span>찾은 기관을 몸속 위치대로 해부판 위에 늘어놓고 이름을 적은 뒤 사진을 찍어요. 위를 열어 내용물도 관찰해요.</span></li>
+        <li><b>현미경으로 관찰하기</b><span>척수와 위 내용물로 프레파라트를 만들어 광학 현미경으로 관찰하고, 위 내용물은 현미경 사진도 찍어요.</span></li>
+      </ol>
+    </div>
+  </div>
+  <div class="note">
+    <h3>안전과 생명 존중</h3>
+    <ul>
+      <li>생선 알레르기가 있으면 미리 선생님께 알리고 장갑을 껴요.</li>
+      <li>이쑤시개와 핀셋 끝에 찔리지 않게 조심해요.</li>
+      <li>실험에 쓴 멸치는 먹지 않고, 끝나면 손을 비누로 씻어요.</li>
+      <li>멸치도 바다에서 살던 생명이에요. 소중히 다루고, 관찰한 뒤 깨끗이 정리해요.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 02 해부도 -->
+<section id="sec-diagram">
+  <div class="sec-head"><span class="sec-no">02</span><h2>멸치 해부도</h2></div>
+  <p class="sec-sub">그림이나 이름표를 누르면 그 부분의 위치, 말린 멸치에서의 모습, 하는 일이 나와요. 내 멸치에서 찾은 기관은 '찾았어요'를 눌러 표시하세요.</p>
+
+  <div class="plate">
+    <div class="plate-top">
+      <span class="plate-cap" id="plateCap">몸속 구조 · 머리는 왼쪽, 꼬리는 오른쪽</span>
+      <div class="seg" role="group" aria-label="해부도 보기 방식">
+        <button type="button" id="modeIn" aria-pressed="true">몸속 구조</button>
+        <button type="button" id="modeOut" aria-pressed="false">겉모습</button>
+      </div>
+    </div>
+    <div class="fig-scroll">
+<svg id="fish" class="mode-in" viewBox="0 0 1000 410" role="group" aria-labelledby="fishTitle">
+  <title id="fishTitle">멸치 해부도</title>
+  <defs>
+    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a6a7b"/>
+      <stop offset=".42" stop-color="#9db2bd"/>
+      <stop offset="1" stop-color="#e7edf0"/>
+    </linearGradient>
+    <linearGradient id="flesh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e6d6bf"/>
+      <stop offset="1" stop-color="#f3ebdf"/>
+    </linearGradient>
+    <clipPath id="bodyClip">
+      <path d="M52,190 C70,160 120,134 200,126 C300,116 430,116 530,124 C630,132 730,150 850,176 L850,204 C760,222 660,244 560,252 C450,260 330,258 240,246 C170,238 100,222 70,206 Z"/>
+    </clipPath>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M20 0H0V20" fill="none" stroke="#e1e7ea" stroke-width="1"/>
+    </pattern>
+    <filter id="glow" x="-30%" y="-40%" width="160%" height="180%">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="2.6" result="d"/>
+      <feFlood flood-color="#1c6286"/>
+      <feComposite in2="d" operator="in" result="o"/>
+      <feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="1000" height="410" fill="url(#grid)"/>
+
+  <!-- 지느러미 (몸 바깥) -->
+  <g class="fins" stroke="#5e7582" stroke-width="1.2">
+    <path class="part" data-id="caudal" fill="#a9bcc6" d="M846,178 L962,110 C950,150 932,176 914,190 C932,204 950,230 962,270 L846,202 Z"/>
+    <path class="part" data-id="dorsal" fill="#a9bcc6" d="M452,120 L470,78 L486,82 L514,122 Z"/>
+    <path class="part" data-id="anal" fill="#c5d3da" d="M588,248 L600,270 C630,262 660,250 684,240 L680,232 Z"/>
+    <path class="part" data-id="pelvic" fill="#c5d3da" d="M432,256 C446,262 462,272 474,276 C462,264 452,258 446,254 Z"/>
+  </g>
+
+  <!-- 몸 -->
+  <path id="bodyShape" class="part body" data-id="muscle" stroke="#61798a" stroke-width="1.6"
+    d="M52,190 C70,160 120,134 200,126 C300,116 430,116 530,124 C630,132 730,150 850,176 L850,204 C760,222 660,244 560,252 C450,260 330,258 240,246 C170,238 100,222 70,206 Z"/>
+
+  <!-- 겉모습 -->
+  <g class="outer-only">
+    <path class="part" data-id="operculum" fill="none" stroke="#3d5666" stroke-width="2.4" d="M232,130 C258,160 258,214 236,244"/>
+    <path class="part" data-id="mouth" fill="none" stroke="#2f4552" stroke-width="2.4" stroke-linecap="round" d="M58,196 C100,204 140,210 178,214"/>
+    <g class="part" data-id="eye">
+      <circle cx="120" cy="168" r="19" fill="#eef2f3" stroke="#3d5666" stroke-width="2"/>
+      <circle cx="120" cy="168" r="10" fill="#1f2c33"/>
+      <circle cx="116" cy="164" r="3" fill="#ffffff"/>
+    </g>
+    <path class="part" data-id="pectoral" fill="#c5d3da" stroke="#5e7582" stroke-width="1.2" d="M248,226 C270,226 300,236 322,248 C296,246 268,240 250,234 Z"/>
+    <circle class="part" data-id="anus" cx="566" cy="249" r="4.5" fill="#43555f"/>
+  </g>
+
+  <!-- 몸속 -->
+  <g class="inner-only">
+    <g clip-path="url(#bodyClip)">
+      <g id="myomeres" stroke="#d6c3a5" stroke-width="1.2" fill="none"></g>
+      <path fill="#e0ccae" opacity=".75" d="M244,180 C300,166 430,164 566,184 C584,206 580,238 566,250 C450,258 330,256 244,246 Z"/>
+      <path class="part" data-id="bladder" fill="#eaf1f4" stroke="#7d97a6" stroke-width="1.4" stroke-dasharray="5 4" d="M296,176 C360,166 470,168 562,186 C482,194 380,192 298,186 Z"/>
+      <g class="part" data-id="spine">
+        <path id="spinePath" fill="none" stroke="#a49a86" stroke-width="10" stroke-linecap="round" d="M238,152 C400,152 640,162 850,190"/>
+        <path fill="none" stroke="#f4efe4" stroke-width="6" stroke-linecap="round" d="M238,152 C400,152 640,162 850,190"/>
+        <g id="vertebrae" stroke="#a49a86" stroke-width="1.6"></g>
+      </g>
+      <path class="part" data-id="cord" fill="none" stroke="#ffffff" stroke-width="2.6" d="M238,144 C400,144 640,154 848,182"/>
+      <path class="part" data-id="vessel" fill="none" stroke="#2b2727" stroke-width="2.6" d="M244,160 C400,160 640,170 846,198"/>
+      <path class="part" data-id="gonad" fill="#e3b84e" stroke="#b18a2a" stroke-width="1.2" d="M364,206 C404,196 484,198 544,218 C504,228 424,226 366,218 Z"/>
+      <path class="part" data-id="intestine" fill="none" stroke="#8f7c67" stroke-width="6" stroke-linecap="round" d="M352,222 C400,236 470,240 520,243 C545,244 558,247 566,250"/>
+      <path class="part" data-id="liver" fill="#4a3528" d="M262,214 C272,198 314,194 338,205 C350,214 346,236 330,243 C306,250 276,248 264,238 Z"/>
+      <path class="part" data-id="stomach" fill="#c98e50" stroke="#8a5c2c" stroke-width="1" d="M292,208 C306,198 338,200 354,211 C364,220 354,232 338,230 C320,228 302,224 292,216 Z"/>
+      <path class="part" data-id="heart" fill="#3a2024" d="M236,234 L262,220 L259,243 Z"/>
+      <path fill="none" stroke="#9fb0ba" stroke-width="1.4" stroke-dasharray="4 4" d="M232,130 C258,160 258,214 236,244"/>
+      <g class="part" data-id="gill" id="gillG"></g>
+      <g class="part" data-id="raker" id="rakerG" stroke="#b18d62" stroke-width="1.6" stroke-linecap="round"></g>
+      <circle cx="120" cy="168" r="19" fill="#efe8db" stroke="#b9ab92" stroke-width="1.4"/>
+      <circle class="part" data-id="lens" cx="120" cy="168" r="7.5" fill="#fdfcf6" stroke="#8f8673" stroke-width="1.4"/>
+      <ellipse class="part" data-id="brain" cx="170" cy="143" rx="22" ry="9" fill="#ecdab3" stroke="#b0965f" stroke-width="1.2"/>
+      <ellipse class="part" data-id="otolith" cx="207" cy="151" rx="5.5" ry="3.6" fill="#ffffff" stroke="#6f6f6f" stroke-width="1.2"/>
+    </g>
+    <circle class="part" data-id="anus" cx="566" cy="249" r="4" fill="#43555f"/>
+  </g>
+
+  <!-- 이름표: 몸속 -->
+  <g class="inner-only">
+    <g class="lbl" data-id="brain"><line x1="140" y1="92" x2="166" y2="139"/><circle cx="166" cy="139" r="3"/><text x="140" y="84">뇌</text></g>
+    <g class="lbl" data-id="otolith"><line x1="236" y1="58" x2="207" y2="149"/><circle cx="207" cy="149" r="3"/><text x="236" y="50">이석(귓돌)</text></g>
+    <g class="lbl" data-id="vessel"><line x1="320" y1="58" x2="330" y2="160"/><circle cx="330" cy="160" r="3"/><text x="320" y="50">혈관</text></g>
+    <g class="lbl" data-id="cord"><line x1="410" y1="92" x2="410" y2="145"/><circle cx="410" cy="145" r="3"/><text x="410" y="84">척수(신경)</text></g>
+    <g class="lbl" data-id="bladder"><line x1="548" y1="58" x2="520" y2="184"/><circle cx="520" cy="184" r="3"/><text x="548" y="50">부레</text></g>
+    <g class="lbl" data-id="spine"><line x1="650" y1="92" x2="650" y2="168"/><circle cx="650" cy="168" r="3"/><text x="650" y="84">척추(등뼈)</text></g>
+    <g class="lbl" data-id="muscle"><line x1="800" y1="58" x2="772" y2="166"/><circle cx="772" cy="166" r="3"/><text x="800" y="50">근육(살)</text></g>
+    <g class="lbl" data-id="lens"><line x1="96" y1="310" x2="118" y2="171"/><circle cx="118" cy="171" r="3"/><text x="96" y="330">수정체</text></g>
+    <g class="lbl" data-id="raker"><line x1="176" y1="342" x2="185" y2="202"/><circle cx="185" cy="202" r="3"/><text x="176" y="362">아가미빗살(새파)</text></g>
+    <g class="lbl" data-id="gill"><line x1="226" y1="310" x2="222" y2="214"/><circle cx="222" cy="214" r="3"/><text x="226" y="330">아가미</text></g>
+    <g class="lbl" data-id="heart"><line x1="270" y1="374" x2="252" y2="234"/><circle cx="252" cy="234" r="3"/><text x="270" y="394">심장</text></g>
+    <g class="lbl" data-id="liver"><line x1="330" y1="310" x2="306" y2="240"/><circle cx="306" cy="240" r="3"/><text x="330" y="330">간</text></g>
+    <g class="lbl" data-id="stomach"><line x1="374" y1="342" x2="336" y2="216"/><circle cx="336" cy="216" r="3"/><text x="374" y="362">위</text></g>
+    <g class="lbl" data-id="gonad"><line x1="470" y1="310" x2="452" y2="212"/><circle cx="452" cy="212" r="3"/><text x="470" y="330">생식소(난소·정소)</text></g>
+    <g class="lbl" data-id="intestine"><line x1="600" y1="342" x2="540" y2="244"/><circle cx="540" cy="244" r="3"/><text x="600" y="362">장(창자)</text></g>
+  </g>
+
+  <!-- 이름표: 겉모습 -->
+  <g class="outer-only">
+    <g class="lbl" data-id="eye"><line x1="120" y1="92" x2="120" y2="149"/><circle cx="120" cy="149" r="3"/><text x="120" y="84">눈</text></g>
+    <g class="lbl" data-id="dorsal"><line x1="480" y1="58" x2="474" y2="94"/><circle cx="474" cy="94" r="3"/><text x="480" y="50">등지느러미</text></g>
+    <g class="lbl" data-id="caudal"><line x1="920" y1="92" x2="930" y2="140"/><circle cx="930" cy="140" r="3"/><text x="920" y="84">꼬리지느러미</text></g>
+    <g class="lbl" data-id="mouth"><line x1="70" y1="310" x2="118" y2="207"/><circle cx="118" cy="207" r="3"/><text x="70" y="330">입</text></g>
+    <g class="lbl" data-id="operculum"><line x1="196" y1="342" x2="250" y2="196"/><circle cx="250" cy="196" r="3"/><text x="196" y="362">아가미뚜껑</text></g>
+    <g class="lbl" data-id="pectoral"><line x1="306" y1="310" x2="292" y2="238"/><circle cx="292" cy="238" r="3"/><text x="306" y="330">가슴지느러미</text></g>
+    <g class="lbl" data-id="pelvic"><line x1="452" y1="342" x2="456" y2="266"/><circle cx="456" cy="266" r="3"/><text x="452" y="362">배지느러미</text></g>
+    <g class="lbl" data-id="anus"><line x1="560" y1="310" x2="566" y2="253"/><circle cx="566" cy="253" r="3"/><text x="560" y="330">항문</text></g>
+    <g class="lbl" data-id="anal"><line x1="650" y1="342" x2="636" y2="256"/><circle cx="636" cy="256" r="3"/><text x="650" y="362">뒷지느러미</text></g>
+  </g>
+</svg>
+    </div>
+  </div>
+
+  <div class="below">
+    <div>
+      <div class="chips" id="chips" role="group" aria-label="부위 고르기"></div>
+    </div>
+    <aside class="info" id="infoCard" aria-live="polite"></aside>
+  </div>
+</section>
+
+<!-- 03 기본 정보 -->
+<section id="sec-info">
+  <div class="sec-head"><span class="sec-no">03</span><h2>기본 정보</h2></div>
+  <p class="sec-sub">학번과 이름은 맨 아래의 '선생님께 제출'을 누를 때만 선생님께 보내져요. 그전까지는 이 기기에만 있어요.</p>
+  <div class="form-grid">
+    <div class="field"><label for="f-sid">학번 <small>(예: 30715)</small></label><input type="text" id="f-sid" data-bind="info.sid" maxlength="10" inputmode="numeric" autocomplete="off"></div>
+    <div class="field"><label for="f-name">이름</label><input type="text" id="f-name" data-bind="info.name" maxlength="20" autocomplete="off"></div>
+    <div class="field"><label for="f-date">실험 날짜</label><input type="date" id="f-date" data-bind="info.date"></div>
+    <div class="field"><label for="f-team">모둠원 <small>(선택)</small></label><input type="text" id="f-team" data-bind="info.team" maxlength="60" autocomplete="off"></div>
+  </div>
+</section>
+
+<!-- 04 관찰 기록 -->
+<section id="sec-observe">
+  <div class="sec-head"><span class="sec-no">04</span><h2>관찰 기록</h2></div>
+
+  <h3>지느러미 세기</h3>
+  <p class="sec-sub">내 멸치에서 직접 세어 적어요. 좌우에 하나씩 있으면 2개로 셉니다.</p>
+  <table class="fin-table">
+    <thead><tr><th scope="col">지느러미</th><th scope="col">위치</th><th scope="col">개수</th></tr></thead>
+    <tbody id="finBody"></tbody>
+  </table>
+
+  <div class="sub-block">
+    <h3>몸속 기관 찾기</h3>
+    <p class="sec-sub">찾은 기관에 표시하고, 내 멸치에서 본 색·모양을 짧게 적어요. 해부도의 '찾았어요'와 같이 움직여요.</p>
+    <div class="organ-list" id="organList"></div>
+  </div>
+
+  <div class="sub-block field">
+    <label for="f-sex">생식소로 본 암수</label>
+    <select id="f-sex" data-bind="measure.sex">
+      <option value="">고르기</option>
+      <option value="암컷(난소, 알갱이가 보임)">암컷 (난소, 알갱이가 보임)</option>
+      <option value="수컷(정소, 흰색에 매끈함)">수컷 (정소, 흰색에 매끈함)</option>
+      <option value="구분하기 어려움">구분하기 어려움</option>
+    </select>
+    <div class="howto">
+      <p class="howto-title">난소와 정소 구분하는 방법</p>
+      <ol>
+        <li><b>위치 찾기</b> 배 안 뒷부분, 장 위쪽에 있는 길쭉한 덩어리가 생식소예요.</li>
+        <li><b>색 보기</b> 노르스름하거나 주황빛이면 난소, 흰색~우윳빛이면 정소일 가능성이 커요.</li>
+        <li><b>돋보기로 겉면 보기</b> 작고 동그란 알갱이(알)가 빽빽하게 보이면 난소(암컷), 알갱이 없이 매끈하면 정소(수컷)예요.</li>
+        <li><b>살짝 풀어 보기</b> 이쑤시개로 살살 풀었을 때 알갱이가 한 알씩 떨어지면 난소예요.</li>
+        <li><b>판단이 어려울 때</b> 생식소가 가늘고 작아서 색도 알갱이도 잘 보이지 않으면 '구분하기 어려움'을 골라요. 알을 낳는 시기와 먼 때 잡힌 멸치는 생식소가 덜 자라 있어요.</li>
+      </ol>
+      <p class="howto-note">색은 말린 정도에 따라 달라 보일 수 있어요. 마지막 판단은 알갱이가 보이는지로 해요.</p>
+    </div>
+  </div>
+
+  <div class="sub-block field">
+    <label for="f-stomach">위 내용물 관찰 <small>(위를 열어 맨눈이나 돋보기로 본 것)</small></label>
+    <textarea id="f-stomach" data-bind="stomachNote" maxlength="600" placeholder="예) 위를 물에 불려 열었더니 갈색 가루 같은 것이 나왔다."></textarea>
+  </div>
+</section>
+
+<!-- 05 광학 현미경 관찰 -->
+<section id="sec-micro">
+  <div class="sec-head"><span class="sec-no">05</span><h2>광학 현미경 관찰</h2></div>
+  <p class="sec-sub">척수와 위 내용물로 프레파라트를 만들어 광학 현미경으로 관찰해요.</p>
+  <div class="guide-grid">
+    <div>
+      <h3>준비물</h3>
+      <ul class="mat">
+        <li>광학 현미경</li>
+        <li>받침 유리, 덮개 유리</li>
+        <li>스포이트와 물</li>
+        <li>핀셋, 이쑤시개</li>
+        <li>거름종이</li>
+      </ul>
+    </div>
+    <div>
+      <h3>프레파라트 만들기</h3>
+      <ol class="steps">
+        <li><b>받침 유리에 시료 올리기</b><span>척수는 몸통을 가른 뒤 척추 바로 위의 흰 실 같은 부분을 핀셋으로 아주 조금 떼어 올려요. 위 내용물은 위를 이쑤시개로 열고 안의 내용물을 조금 긁어내 올려요.</span></li>
+        <li><b>물 한 방울 떨어뜨리기</b><span>스포이트로 시료 위에 물을 한 방울 떨어뜨려요. 위 내용물은 이쑤시개로 살살 풀어 물에 고르게 퍼지게 해요.</span></li>
+        <li><b>덮개 유리 덮기</b><span>덮개 유리를 한쪽 끝부터 비스듬히 기울여 천천히 내려 덮어요. 그래야 공기 방울이 생기지 않아요. 넘친 물은 거름종이로 닦아요.</span></li>
+        <li><b>낮은 배율부터 관찰하기</b><span>재물대에 올리고 가장 낮은 배율에서 초점을 맞춘 뒤, 보고 싶은 부분을 가운데로 옮기고 배율을 높여요. 총 배율은 접안렌즈 배율 × 대물렌즈 배율이에요.</span></li>
+        <li><b>현미경 사진 찍기</b><span>스마트폰 카메라를 접안렌즈에 가까이 대고, 화면에 둥근 시야가 가득 차게 맞춘 뒤 찍어요. 찍은 사진은 06 결과 사진 첨부의 사진 2 칸에 올려요.</span></li>
+      </ol>
+    </div>
+  </div>
+  <p class="caution">덮개 유리는 얇아서 잘 깨져요. 깨지면 손으로 줍지 말고 선생님께 알려요.</p>
+
+  <div class="micro-grid">
+    <div class="micro-card">
+      <h3>척수</h3>
+      <div class="field"><label for="f-cord-mag">관찰한 배율</label>
+        <select id="f-cord-mag" data-bind="micro.cordMag"><option value="">고르기</option><option value="40배">40배</option><option value="100배">100배</option><option value="400배">400배</option><option value="기타 배율">기타</option></select>
+      </div>
+      <div class="field"><label for="f-cord-note">관찰한 모습 <small>(모양, 색, 결이 보이는지)</small></label>
+        <textarea id="f-cord-note" data-bind="micro.cordNote" maxlength="600"></textarea>
+      </div>
+    </div>
+    <div class="micro-card">
+      <h3>위 내용물</h3>
+      <div class="field"><label for="f-sto-mag">관찰한 배율</label>
+        <select id="f-sto-mag" data-bind="micro.stomachMag"><option value="">고르기</option><option value="40배">40배</option><option value="100배">100배</option><option value="400배">400배</option><option value="기타 배율">기타</option></select>
+      </div>
+      <div class="field"><label for="f-sto-note">관찰한 모습 <small>(어떤 생물이나 조각이 보였는지)</small></label>
+        <textarea id="f-sto-note" data-bind="micro.stomachNote" maxlength="600"></textarea>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 사진 -->
+<section id="sec-photos">
+  <div class="sec-head"><span class="sec-no">06</span><h2>결과 사진 첨부</h2></div>
+  <p class="sec-sub">아래 사진 두 장을 첨부해요. 사진은 '선생님께 제출'을 누를 때 보고서와 함께 선생님께 보내져요. 한 장에 20MB까지.</p>
+  <div class="attach-grid">
+    <div class="attach">
+      <h3><span class="pc-num">사진 1</span>멸치 해부판 위에 내용물을 올려놓은 사진 1장</h3>
+      <p class="attach-tip">찾은 기관을 해부판 위에 몸속 위치대로 늘어놓고, 위에서 똑바로 찍어요. 얼굴이나 이름표가 찍히지 않게 해요.</p>
+      <input class="vh" type="file" id="boardCam" accept="image/*" capture="environment">
+      <input class="vh" type="file" id="boardFile" accept="image/*">
+      <div class="slot-body" id="boardBody"></div>
+    </div>
+    <div class="attach">
+      <h3><span class="pc-num">사진 2</span>현미경으로 관찰한 위 내용물 사진 1장</h3>
+      <p class="attach-tip">스마트폰 카메라를 접안렌즈에 가까이 대고, 둥근 시야가 화면에 가득 차게 맞춘 뒤 찍어요.</p>
+      <input class="vh" type="file" id="microCam" accept="image/*" capture="environment">
+      <input class="vh" type="file" id="microFile" accept="image/*">
+      <div class="slot-body" id="microBody"></div>
+    </div>
+  </div>
+  <p class="save-state" id="saveState"></p>
+</section>
+
+<!-- 06 생각 정리 -->
+<section id="sec-think">
+  <div class="sec-head"><span class="sec-no">07</span><h2>생각 정리</h2></div>
+
+  <h3>멸치와 사람 비교하기</h3>
+  <div class="cmp-wrap">
+    <table class="cmp">
+      <thead><tr><th scope="col">비교할 점</th><th scope="col">멸치</th><th scope="col">사람</th></tr></thead>
+      <tbody id="cmpBody"></tbody>
+    </table>
+  </div>
+
+  <div class="q field">
+    <label for="f-q1"><span>Q1</span><span>멸치의 아가미빗살이 가늘고 촘촘한 것은 멸치가 먹이를 먹는 방법과 어떤 관계가 있을까요?</span></label>
+    <textarea id="f-q1" data-bind="q1" maxlength="800"></textarea>
+  </div>
+  <div class="q field">
+    <label for="f-q2"><span>Q2</span><span>멸치의 위 속에서 무엇을 보았나요? (보지 못했다면 무엇이 있을지 예상해 보세요.) 이를 바탕으로 바다의 먹이 관계를 써 보세요.</span></label>
+    <textarea id="f-q2" data-bind="q2" maxlength="800"></textarea>
+  </div>
+  <div class="q field">
+    <label for="f-q3"><span>Q3</span><span>말린 멸치에서 찾기 어려웠던 기관은 무엇이고, 그 까닭은 무엇이라고 생각하나요?</span></label>
+    <textarea id="f-q3" data-bind="q3" maxlength="800"></textarea>
+  </div>
+  <div class="q field">
+    <label for="f-q4"><span>Q4</span><span>사람의 수정체는 앞뒤로 볼록한 볼록렌즈 모양이다. 어류의 수정체는 사람의 수정체 모양과 어떻게 다른지 설명하고, 이러한 차이가 왜 생겼을지 생각해보자.</span></label>
+    <textarea id="f-q4" data-bind="q4" maxlength="800"></textarea>
+  </div>
+  <div class="q field">
+    <label for="f-q5"><span>Q5</span><span>어류의 심장 구조와 혈액 순환을 설명해 보세요.</span></label>
+    <textarea id="f-q5" data-bind="q5" maxlength="800"></textarea>
+  </div>
+  <div class="q field">
+    <label for="f-concl"><span>결론</span><span>관찰 결과를 바탕으로 멸치 몸의 구조와 기능에 대해 알게 된 점을 정리해요.</span></label>
+    <textarea id="f-concl" data-bind="conclusion" maxlength="1200"></textarea>
+  </div>
+  <div class="q field">
+    <label for="f-refl"><span>소감</span><span>실험하며 느낀 점, 더 알아보고 싶은 점, 생명을 대하는 태도에 대해 써요.</span></label>
+    <textarea id="f-refl" data-bind="reflection" maxlength="1000"></textarea>
+  </div>
+</section>
+
+<!-- 07 저장·제출 -->
+<section id="sec-finish">
+  <div class="sec-head"><span class="sec-no">08</span><h2>보고서 제출·저장</h2></div>
+  <ul class="check-list" id="checkList"></ul>
+
+  <div class="submit-box">
+    <h3>선생님께 제출하기</h3>
+    <p class="submit-note">제출하면 학번·이름, 작성한 기록, 첨부 사진 2장, 보고서 PDF가 선생님의 구글 드라이브와 시트로 보내져요. 다른 학생은 볼 수 없어요. 다시 제출하면 새 기록이 하나 더 저장돼요.</p>
+    <div class="submit-row">
+      <div class="field"><label for="f-code">제출 코드 <small>(선생님이 알려 준 코드)</small></label><input type="text" id="f-code" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+      <button type="button" class="btn" id="btnSubmit">선생님께 제출</button>
+    </div>
+    <p class="submit-status" id="submitStatus" role="status" aria-live="polite"></p>
+  </div>
+
+  <h3 class="save-title">내 기기에 저장하기</h3>
+  <div class="out-actions">
+    <button type="button" class="btn" id="btnPdf">PDF로 저장</button>
+    <button type="button" class="btn ghost" id="btnJpg">이미지(JPG)로 저장</button>
+    <button type="button" class="btn ghost" id="btnPreview">미리보기</button>
+    <button type="button" class="btn quiet" id="btnPrint" hidden>인쇄</button>
+    <button type="button" class="btn quiet" id="btnCopy">글만 복사</button>
+  </div>
+  <p class="out-note" id="outNote">제출과 별도로 내 보고서를 보관하고 싶을 때 써요. 저장 창이 뜨지 않으면 '미리보기'를 누른 뒤 나온 보고서 이미지를 길게 눌러 저장하거나 화면을 캡처해 제출하세요.</p>
+  <div class="copybox" id="copyBox" hidden>
+    <label class="vh" for="copyText">보고서 글</label>
+    <textarea id="copyText" readonly></textarea>
+  </div>
+  <div class="preview" id="preview"></div>
+
+  <details class="teacher">
+    <summary>선생님께: 이 페이지가 데이터를 다루는 방식</summary>
+    <ul>
+      <li>학생이 '선생님께 제출'을 누를 때만 학번·이름·기록·사진 2장·보고서 PDF가 선생님의 구글 Apps Script로 보내지고, 선생님 구글 시트의 '제출' 탭과 드라이브 폴더에 저장돼요. 그전까지는 학생 기기에만 있어요.</li>
+      <li>제출 주소는 저장만 하고 기록을 돌려주지 않아서, 주소를 알아도 다른 학생 기록을 볼 수 없어요. 시트와 드라이브 폴더는 공유하지 마세요.</li>
+      <li>시트 '설정' 탭의 제출 코드가 맞을 때만 저장돼요. 수업이 끝나면 '제출 받기'를 끄거나 코드를 바꾸세요.</li>
+      <li>올린 사진은 기기 안에서 다시 압축하면서 촬영 위치(GPS) 같은 사진 정보가 지워져요. 이 페이지는 로그인이나 API 키를 쓰지 않아요.</li>
+    </ul>
+  </details>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>해부도는 아래 자료를 참고해 새로 그린 그림이에요. 실제 멸치는 크기와 말린 상태에 따라 색과 모양이 조금씩 달라요.</p>
+    <ul>
+      <li><a href="https://www.jamstec.go.jp/godac/j/godac/file/sea_activity/activity_niboshi.pdf" rel="noopener noreferrer" target="_blank">JAMSTEC GODAC, 말린 멸치(니보시) 해부 활동지</a></li>
+      <li><a href="https://ko.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/kansoku/science/event-douga/2023houkoku.files/0018_20230920.pdf" rel="noopener noreferrer" target="_blank">요코하마시 과학 체험 자료, 말린 멸치 해부</a></li>
+      <li><a href="https://scholarworks.gnu.ac.kr/item/923e82fb-914c-4461-8ca9-e6dbea998e51" rel="noopener noreferrer" target="_blank">조재익 외(2023), 통영 연안에서 출현하는 멸치의 위내용물 조성, 한국어류학회지 35(4)</a></li>
+    </ul>
+  </div>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- 자료 ---------- */
+  var ORGANS = [
+    { id: 'brain', name: '뇌', color: '#ecdab3', where: '머리를 반으로 가르면 눈 뒤쪽 윗부분', look: '작고 말랑한 흰색~연노란색 덩어리', job: '감각 정보를 받아들이고 몸의 움직임을 조절해요.', tip: '머리를 가를 때 떨어지기 쉬우니 종이 위에서 천천히 벌려요.' },
+    { id: 'otolith', name: '이석(귓돌)', color: '#ffffff', where: '뇌 아래 뒤쪽, 머리뼈 안', look: '아주 작고 단단한 흰 돌 알갱이', job: '몸의 기울어짐(평형)과 소리를 느끼는 데 관여해요. 이석에 생기는 나이테 같은 무늬로 물고기의 나이를 알 수 있어요.', tip: '아주 작아서 돋보기로 찾아요. 머리 단면을 흰 종이 위에서 살살 털어 보세요.' },
+    { id: 'lens', name: '수정체', color: '#fdfcf6', where: '눈 안쪽', look: '동그랗고 단단한 투명~흰색 구슬', job: '빛을 굴절시켜 눈 안에 상이 맺히게 해요.', tip: '눈을 이쑤시개로 살짝 눌러 보면 구슬 같은 수정체가 나와요.' },
+    { id: 'gill', name: '아가미', color: '#8b4b3c', where: '아가미뚜껑 안쪽, 눈 뒤', look: '활처럼 휜 뼈(아가미활)에 빗 모양 섬유가 붙어 있음, 갈색~회색', job: '물에 녹아 있는 산소를 받아들이고 이산화 탄소를 내보내요.', tip: '아가미뚜껑을 들어 올리면 겹겹이 보여요. 몇 겹인지 세어 보세요.' },
+    { id: 'raker', name: '아가미빗살(새파)', color: '#c7a57b', where: '아가미활의 안쪽(입 쪽)', look: '가늘고 긴 살이 빗처럼 촘촘하게 늘어선 모양', job: '물과 함께 들어온 플랑크톤을 걸러 내는 체 역할을 해요.', tip: '돋보기로 보면 빗살이 아주 촘촘하게 보여요.' },
+    { id: 'heart', name: '심장', color: '#3a2024', where: '아가미 바로 뒤 아래쪽, 간과 맞닿은 곳', look: '검고 작은 세모(피라미드) 모양', job: '혈액을 아가미로 보내요. 어류의 심장은 1심방 1심실이에요.', tip: '머리를 떼어 낼 때 머리 쪽에 붙어 나오기도 해요. 양쪽을 다 확인해요.' },
+    { id: 'liver', name: '간', color: '#4a3528', where: '심장 뒤, 배 쪽 앞부분', look: '위를 감싸고 있는 검은색~짙은 갈색 덩어리', job: '쓸개즙을 만들어 지방의 소화를 돕고 양분을 저장해요.', tip: '검은 덩어리를 살살 벌리면 안쪽에서 위가 보여요.' },
+    { id: 'stomach', name: '위', color: '#c98e50', where: '간에 싸여 있는 부분', look: '캐러멜색(연한 갈색) 주머니', job: '먹은 먹이를 소화해요.', tip: '위를 열어 돋보기나 현미경으로 보면 먹이(작은 동물성 플랑크톤)의 조각이 보이기도 해요.' },
+    { id: 'intestine', name: '장(창자)', color: '#8f7c67', where: '위에서 항문까지', look: '가는 관 모양, 멸치에 따라 흰색 또는 검은색', job: '소화된 양분을 흡수하고 찌꺼기를 항문으로 보내요.', tip: '위에서 항문까지 끊기지 않게 따라가 보세요.' },
+    { id: 'gonad', name: '생식소(난소·정소)', color: '#e3b84e', where: '장 위쪽, 배 안 뒷부분', look: '난소는 노르스름하고 돋보기로 보면 작은 알갱이가 보임, 정소는 흰색에 매끈함', job: '알(난자)이나 정자를 만들어요.', tip: '돋보기로 봤을 때 알갱이가 보이면 난소(암컷), 매끈하면 정소(수컷)예요. 관찰 기록의 구분 방법을 참고하세요.' },
+    { id: 'bladder', name: '부레', color: '#eaf1f4', where: '척추 바로 아래, 내장 위쪽', look: '얇고 투명한 막으로 된 공기주머니', job: '공기의 양을 조절해 물속에서 뜨고 가라앉는 것을 도와요.', tip: '말린 멸치에서는 얇은 막만 남거나 찢어져서 찾기 어려운 경우가 많아요.' },
+    { id: 'spine', name: '척추(등뼈)', color: '#f4efe4', where: '머리 뒤에서 꼬리지느러미 앞까지', look: '작은 뼈 마디가 줄지어 이어진 흰 뼈', job: '몸을 지탱하고 척수를 보호해요. 척추가 있는 동물을 척추동물이라고 해요.', tip: '몸통을 반으로 가르면 한 줄로 떼어 낼 수 있어요. 마디를 세어 보세요.' },
+    { id: 'cord', name: '척수(신경)', color: '#ffffff', where: '척추 바로 위', look: '흰 실 같은 줄', job: '뇌와 몸 사이에서 신호를 전달해요.', tip: '척추를 떼어 내기 전에 위쪽을 먼저 살펴보세요.' },
+    { id: 'vessel', name: '혈관', color: '#2b2727', where: '척추 바로 아래', look: '검은 줄', job: '혈액이 온몸으로 흐르는 통로예요.', tip: '척추 아래를 따라 검은 줄이 이어지는지 확인해요.' },
+    { id: 'muscle', name: '근육(살)', color: '#e6d6bf', where: '척추 양쪽, 몸통 전체', look: '우리가 먹는 살, 결이 겹겹이 있음', job: '몸통을 좌우로 움직여 헤엄치게 해요.', tip: '살을 결대로 떼어 보면 W자 모양으로 겹친 층이 보여요.' }
+  ];
+  var PARTS = [
+    { id: 'mouth', name: '입', color: '#2f4552', where: '머리 앞쪽 아래', look: '몸에 비해 크고, 입꼬리가 눈 뒤까지 길게 이어져요.', job: '먹이와 물을 받아들여요.' },
+    { id: 'eye', name: '눈', color: '#1f2c33', where: '머리 앞쪽, 입 위', look: '머리 크기에 비해 큰 눈', job: '빛을 받아들여 주변을 봐요.' },
+    { id: 'operculum', name: '아가미뚜껑', color: '#9db2bd', where: '눈 뒤, 머리와 몸통의 경계', look: '얇은 판처럼 생긴 뚜껑', job: '아가미를 보호하고, 아가미를 지난 물이 빠져나가는 길이 돼요.' },
+    { id: 'dorsal', name: '등지느러미', color: '#a9bcc6', where: '등 가운데', look: '세모꼴, 가는 지느러미살', job: '몸이 옆으로 기울거나 흔들리지 않게 균형을 잡아요.' },
+    { id: 'pectoral', name: '가슴지느러미', color: '#c5d3da', where: '아가미뚜껑 뒤 아래쪽', look: '몸 양옆에 붙은 작은 지느러미', job: '방향을 바꾸거나 멈출 때 써요.' },
+    { id: 'pelvic', name: '배지느러미', color: '#c5d3da', where: '배 가운데', look: '배 아래쪽 양옆의 작은 지느러미', job: '몸의 균형을 잡고 위아래로 움직이는 것을 도와요.' },
+    { id: 'anal', name: '뒷지느러미', color: '#c5d3da', where: '항문 뒤쪽 배', look: '배 아래 뒤쪽의 길쭉한 지느러미', job: '몸이 흔들리지 않게 균형을 잡아요.' },
+    { id: 'caudal', name: '꼬리지느러미', color: '#a9bcc6', where: '몸의 맨 뒤', look: '끝이 두 갈래로 갈라진 모양', job: '좌우로 흔들어 앞으로 나아가는 힘을 만들어요.' },
+    { id: 'anus', name: '항문', color: '#43555f', where: '뒷지느러미 바로 앞', look: '배 아래쪽의 작은 구멍', job: '소화하고 남은 찌꺼기를 내보내요.' }
+  ];
+  var FINS = [
+    { id: 'dorsal', name: '등지느러미', pos: '등 가운데' },
+    { id: 'pectoral', name: '가슴지느러미', pos: '아가미뚜껑 뒤 아래' },
+    { id: 'pelvic', name: '배지느러미', pos: '배 가운데' },
+    { id: 'anal', name: '뒷지느러미', pos: '항문 뒤 배' },
+    { id: 'caudal', name: '꼬리지느러미', pos: '몸 맨 뒤' }
+  ];
+  var CMP = [
+    { id: 'breath', name: '숨을 쉬는 기관' },
+    { id: 'heart', name: '심장의 구조 (심방·심실 수)' },
+    { id: 'bone', name: '몸을 지탱하는 뼈' },
+    { id: 'food', name: '음식물이 지나가는 길' },
+    { id: 'float', name: '물에 뜨는 것을 돕는 기관' },
+    { id: 'lens', name: '수정체의 모양' }
+  ];
+  var GOAL = '말린 멸치를 해부하여 겉모습과 몸속 기관의 위치·생김새를 관찰하고, 각 기관이 하는 일을 사람의 몸과 비교할 수 있다.';
+  var STEPS = ['겉모습 관찰하기: 몸의 색과 생김새를 살펴보고 지느러미의 종류와 개수를 센다.', '머리 떼어 내기: 머리와 몸통이 이어진 곳을 꺾어 머리를 떼어 낸다.', '머리 반으로 가르기: 뇌, 이석, 수정체, 아가미, 아가미빗살을 찾는다.', '몸통 가르기: 등 쪽에서 몸통을 반으로 벌려 척추, 척수, 혈관을 확인한다.', '내장 꺼내기: 간, 위, 장, 생식소를 하나씩 떼어 낸다.', '배열하고 촬영하기: 기관을 위치대로 해부판 위에 늘어놓고 촬영하며, 위 내용물을 관찰한다.', '현미경으로 관찰하기: 척수와 위 내용물로 프레파라트를 만들어 광학 현미경으로 관찰한다.'];
+  var Q = {
+    q1: '멸치의 아가미빗살이 가늘고 촘촘한 것은 멸치가 먹이를 먹는 방법과 어떤 관계가 있을까?',
+    q2: '멸치의 위 속에서 무엇을 보았나? 이를 바탕으로 바다의 먹이 관계를 써 보자.',
+    q3: '말린 멸치에서 찾기 어려웠던 기관은 무엇이고, 그 까닭은 무엇일까?',
+    q4: '사람의 수정체는 앞뒤로 볼록한 볼록렌즈 모양이다. 어류의 수정체는 사람의 수정체 모양과 어떻게 다른지 설명하고, 이러한 차이가 왜 생겼을지 생각해보자.',
+    q5: '어류의 심장 구조와 혈액 순환을 설명해 보자.'
+  };
+  var QKEYS = ['q1', 'q2', 'q3', 'q4', 'q5'];
+  var MAX_BYTES = 20 * 1024 * 1024, MAX_SIDE = 1280;
+  var KEY = 'anchovy-report-v1', PKEY = 'anchovy-report-photos-v1', MKEY = 'anchovy-report-micro-v1';
+  var MAGS = ['40배', '100배', '400배', '기타 배율'];
+  /* 선생님 Apps Script 웹 앱 주소 (https://script.google.com/macros/s/…/exec). 배포한 뒤 여기에 넣어요. 비밀값이 아니라 제출 받는 주소예요. */
+  var SUBMIT_URL = 'https://script.google.com/macros/s/AKfycbw66eLH09HcTj-3HxqeSZfJMtsyyPnBiKIbKo3HOP48Iv_cm1hPav02EOu3UbAJnEI9/exec';
+  var COUNTED = ['info.sid', 'info.name', 'stomachNote', 'micro.cordNote', 'micro.stomachNote','q1', 'q2', 'q3', 'q4', 'q5', 'conclusion', 'reflection'];
+
+  var BY_ID = {};
+  ORGANS.forEach(function (o) { o.kind = 'in'; BY_ID[o.id] = o; });
+  PARTS.forEach(function (o) { o.kind = 'out'; BY_ID[o.id] = o; });
+
+  /* ---------- 도구 ---------- */
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function el(tag, attrs) {
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      var v = attrs[k];
+      if (v === null || v === undefined || v === false) return;
+      if (k === 'class') n.className = v;
+      else if (k === 'text') n.textContent = v;
+      else if (k.indexOf('on') === 0) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v === true ? '' : v);
+    });
+    for (var i = 2; i < arguments.length; i++) {
+      var c = arguments[i];
+      if (c === null || c === undefined) continue;
+      if (Array.isArray(c)) c.forEach(function (x) { if (x) n.appendChild(x.nodeType ? x : document.createTextNode(String(x))); });
+      else n.appendChild(c.nodeType ? c : document.createTextNode(String(c)));
+    }
+    return n;
+  }
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function sv(tag, attrs) { var n = document.createElementNS(SVGNS, tag); Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); }); return n; }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function uid() { return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  var toastTimer = null;
+  function toast(msg) { var t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, 3200); }
+  function getPath(o, p) { return p.split('.').reduce(function (a, k) { return (a === null || a === undefined) ? undefined : a[k]; }, o); }
+  function setPath(o, p, v) { var ks = p.split('.'); var cur = o; for (var i = 0; i < ks.length - 1; i++) { if (typeof cur[ks[i]] !== 'object' || cur[ks[i]] === null) cur[ks[i]] = {}; cur = cur[ks[i]]; } cur[ks[ks.length - 1]] = v; }
+  function clip(s, n) { s = (typeof s === 'string') ? s : ''; return s.length > n ? s.slice(0, n) : s; }
+
+  /* ---------- 상태 ---------- */
+  function freshState() {
+    var s = { info: { sid: '', name: '', date: today(), team: '' }, measure: { sex: '' }, fins: {}, found: {}, notes: {}, stomachNote: '', micro: { cordMag: '', cordNote: '', stomachMag: '', stomachNote: '' }, compare: {}, q1: '', q2: '', q3: '', q4: '', q5: '', conclusion: '', reflection: '', lastSubmit: '', photos: [], microPhotos: [] };
+    FINS.forEach(function (f) { s.fins[f.id] = ''; });
+    CMP.forEach(function (c) { s.compare[c.id] = { a: '', h: '' }; });
+    return s;
+  }
+  var state = freshState();
+
+  function bindPaths() {
+    var paths = ['info.sid', 'info.name', 'info.date', 'info.team', 'measure.sex', 'stomachNote', 'micro.cordMag', 'micro.cordNote', 'micro.stomachMag', 'micro.stomachNote', 'q1', 'q2', 'q3', 'q4', 'q5', 'conclusion', 'reflection'];
+    FINS.forEach(function (f) { paths.push('fins.' + f.id); });
+    ORGANS.forEach(function (o) { paths.push('notes.' + o.id); });
+    CMP.forEach(function (c) { paths.push('compare.' + c.id + '.a', 'compare.' + c.id + '.h'); });
+    return paths;
+  }
+
+  function restore() {
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { saved = null; }
+    if (saved && typeof saved === 'object') {
+      bindPaths().forEach(function (p) { var v = getPath(saved, p); if (typeof v === 'string') setPath(state, p, clip(v, 1200)); });
+      ORGANS.forEach(function (o) { if (saved.found && saved.found[o.id] === true) state.found[o.id] = true; });
+      if (typeof saved.lastSubmit === 'string') state.lastSubmit = clip(saved.lastSubmit, 30);
+    }
+    function loadSlot(key, withMag) {
+      var arr = null;
+      try { arr = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { arr = null; }
+      if (!Array.isArray(arr)) return [];
+      var p = arr[0];
+      if (!(p && typeof p.data === 'string' && p.data.indexOf('data:image/jpeg;base64,') === 0)) return [];
+      var out = { id: typeof p.id === 'string' ? clip(p.id, 40) : uid(), data: p.data, caption: clip(p.caption, 60) };
+      if (withMag) out.mag = MAGS.indexOf(p.mag) >= 0 ? p.mag : '';
+      return [out];
+    }
+    state.photos = loadSlot(PKEY, false);
+    state.microPhotos = loadSlot(MKEY, true);
+  }
+
+  var saveTimer = null, photoSaveOk = true;
+  function saveDraft() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      var copy = JSON.parse(JSON.stringify(state)); delete copy.photos; delete copy.microPhotos;
+      try { localStorage.setItem(KEY, JSON.stringify(copy)); } catch (e) { /* 저장 공간 없음: 화면에서는 계속 작성 가능 */ }
+    }, 400);
+  }
+  var SLOT = {
+    board: { field: 'photos', key: PKEY, body: 'boardBody', cam: 'boardCam', file: 'boardFile', label: '해부판 위 내용물 사진', mag: false },
+    micro: { field: 'microPhotos', key: MKEY, body: 'microBody', cam: 'microCam', file: 'microFile', label: '현미경으로 관찰한 위 내용물 사진', mag: true }
+  };
+  var slotSaveOk = { board: true, micro: true };
+  function saveSlot(name) {
+    var sl = SLOT[name];
+    try { localStorage.setItem(sl.key, JSON.stringify(state[sl.field])); slotSaveOk[name] = true; }
+    catch (e) { slotSaveOk[name] = false; try { localStorage.removeItem(sl.key); } catch (e2) { /* 무시 */ } }
+    var m = $('#saveState');
+    if (!state.photos.length && !state.microPhotos.length) { m.textContent = ''; m.classList.remove('bad'); return; }
+    if (slotSaveOk.board && slotSaveOk.micro) { m.textContent = '첨부한 사진은 이 기기에 임시 저장돼 있어요. 페이지를 다시 열어도 남아 있어요.'; m.classList.remove('bad'); }
+    else { m.textContent = '기기 저장 공간이 부족해 사진을 임시 저장하지 못했어요. 보고서를 저장하기 전에 이 페이지를 닫지 마세요.'; m.classList.add('bad'); }
+  }
+
+  /* ---------- 해부도 ---------- */
+  var svg = $('#fish');
+  var mode = 'in', selected = null;
+
+  function buildDecor() {
+    var body = $('#bodyShape'), spine = $('#spinePath');
+    var top = {}, bot = {}, sp = {};
+    try {
+      var L = body.getTotalLength();
+      for (var s = 0; s <= L; s += 1) { var p = body.getPointAtLength(s); var x = Math.round(p.x); if (top[x] === undefined || p.y < top[x]) top[x] = p.y; if (bot[x] === undefined || p.y > bot[x]) bot[x] = p.y; }
+      var SL = spine.getTotalLength();
+      for (var t = 0; t <= SL; t += 1) { var q = spine.getPointAtLength(t); sp[Math.round(q.x)] = q.y; }
+      var my = $('#myomeres');
+      for (var mx = 268; mx <= 836; mx += 24) {
+        if (top[mx] === undefined || bot[mx] === undefined || sp[mx] === undefined) continue;
+        my.appendChild(sv('path', { d: 'M' + mx + ',' + (top[mx] + 5).toFixed(1) + ' L' + (mx - 12) + ',' + sp[mx].toFixed(1) + ' L' + mx + ',' + (bot[mx] - 5).toFixed(1) }));
+      }
+      var vg = $('#vertebrae');
+      for (var u = 8; u < SL - 4; u += 13) {
+        var a = spine.getPointAtLength(u), b = spine.getPointAtLength(u + 1);
+        var dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+        vg.appendChild(sv('line', { x1: (a.x + nx * 4.5).toFixed(1), y1: (a.y + ny * 4.5).toFixed(1), x2: (a.x - nx * 4.5).toFixed(1), y2: (a.y - ny * 4.5).toFixed(1) }));
+      }
+    } catch (e) { /* 장식 실패는 무시 */ }
+    var gg = $('#gillG'), rg = $('#rakerG');
+    for (var i = 0; i < 4; i++) {
+      var x0 = 188 + i * 12;
+      var d = 'M' + x0 + ',166 C' + (x0 + 17) + ',188 ' + (x0 + 17) + ',216 ' + x0 + ',236';
+      gg.appendChild(sv('path', { d: d, fill: 'none', stroke: '#b9705a', 'stroke-width': 12, 'stroke-dasharray': '1.6 2.6', opacity: '.85' }));
+      gg.appendChild(sv('path', { d: d, fill: 'none', stroke: '#7a3f31', 'stroke-width': 3.2, 'stroke-linecap': 'round' }));
+      if (i === 0) {
+        var arch = sv('path', { d: d });
+        gg.appendChild(arch);
+        try {
+          var AL = arch.getTotalLength();
+          for (var r = 6; r < AL - 4; r += 5) { var pt = arch.getPointAtLength(r); rg.appendChild(sv('line', { x1: (pt.x - 2).toFixed(1), y1: pt.y.toFixed(1), x2: (pt.x - 11).toFixed(1), y2: (pt.y - 2.5).toFixed(1) })); }
+        } catch (e) { /* 무시 */ }
+        arch.setAttribute('fill', 'none'); arch.setAttribute('stroke', 'none');
+      }
+    }
+  }
+
+  function currentList() { return mode === 'in' ? ORGANS : PARTS; }
+
+  function setMode(m) {
+    mode = m;
+    svg.classList.toggle('mode-in', m === 'in');
+    svg.classList.toggle('mode-out', m === 'out');
+    $('#modeIn').setAttribute('aria-pressed', String(m === 'in'));
+    $('#modeOut').setAttribute('aria-pressed', String(m === 'out'));
+    $('#plateCap').textContent = (m === 'in' ? '몸속 구조' : '겉모습') + ' · 머리는 왼쪽, 꼬리는 오른쪽';
+    var list = currentList();
+    if (!list.some(function (o) { return o.id === selected; })) selected = list[0].id;
+    renderChips(); select(selected);
+  }
+
+  function select(id) {
+    selected = id;
+    $$('.part, .lbl', svg).forEach(function (n) { n.classList.toggle('on', n.getAttribute('data-id') === id); });
+    svg.classList.toggle('has-sel', !!id);
+    $$('.chip', $('#chips')).forEach(function (c) { c.setAttribute('aria-pressed', String(c.getAttribute('data-id') === id)); });
+    renderInfo();
+  }
+
+  function renderChips() {
+    var box = $('#chips'); box.textContent = '';
+    currentList().forEach(function (o) {
+      var found = o.kind === 'in' && state.found[o.id];
+      box.appendChild(el('button', { type: 'button', class: 'chip', 'data-id': o.id, 'aria-pressed': String(o.id === selected), onclick: function () { select(o.id); } },
+        el('i', { style: 'background:' + o.color }), o.name, found ? el('span', { class: 'ck', 'aria-label': '찾음', text: '✓' }) : null));
+    });
+  }
+
+  function renderInfo() {
+    var box = $('#infoCard'); box.textContent = '';
+    var o = BY_ID[selected];
+    if (!o) { box.appendChild(el('p', { class: 'empty', text: '그림이나 이름표를 누르면 설명이 나와요.' })); return; }
+    box.appendChild(el('h3', { text: o.name }));
+    box.appendChild(el('p', { class: 'latin', text: o.kind === 'in' ? '몸속 기관' : '겉모습' }));
+    var dl = el('dl');
+    dl.appendChild(el('dt', { text: '위치' })); dl.appendChild(el('dd', { text: o.where }));
+    dl.appendChild(el('dt', { text: o.kind === 'in' ? '말린 멸치에서의 모습' : '생김새' })); dl.appendChild(el('dd', { text: o.look }));
+    dl.appendChild(el('dt', { text: '하는 일' })); dl.appendChild(el('dd', { text: o.job }));
+    if (o.tip) { dl.appendChild(el('dt', { text: '찾는 요령' })); dl.appendChild(el('dd', { text: o.tip })); }
+    box.appendChild(dl);
+    if (o.kind === 'in') {
+      var on = !!state.found[o.id];
+      box.appendChild(el('button', { type: 'button', class: on ? 'btn ghost' : 'btn', onclick: function () { setFound(o.id, !state.found[o.id]); } }, on ? '찾았어요 ✓ (취소하려면 누르기)' : '내 멸치에서 찾았어요'));
+    }
+  }
+
+  function updateLabels() {
+    ORGANS.forEach(function (o) {
+      var g = svg.querySelector('.lbl[data-id="' + o.id + '"]');
+      if (!g) return;
+      var t = g.querySelector('text'); var ck = t.querySelector('.chk');
+      if (state.found[o.id] && !ck) { var ts = document.createElementNS(SVGNS, 'tspan'); ts.setAttribute('class', 'chk'); ts.textContent = '✓ '; t.insertBefore(ts, t.firstChild); }
+      if (!state.found[o.id] && ck) ck.remove();
+    });
+  }
+
+  function setFound(id, v) {
+    if (v) state.found[id] = true; else delete state.found[id];
+    var cb = $('#found-' + id); if (cb) cb.checked = !!v;
+    updateLabels(); renderChips(); renderInfo(); updateStats(); saveDraft();
+  }
+
+  function wireDiagram() {
+    $$('.part, .lbl', svg).forEach(function (n) {
+      var id = n.getAttribute('data-id');
+      n.addEventListener('click', function () { select(id); });
+      if (n.classList.contains('lbl')) {
+        n.setAttribute('tabindex', '0'); n.setAttribute('role', 'button');
+        n.setAttribute('aria-label', (BY_ID[id] ? BY_ID[id].name : id) + ' 설명 보기');
+        n.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(id); } });
+      }
+    });
+    $('#modeIn').addEventListener('click', function () { setMode('in'); });
+    $('#modeOut').addEventListener('click', function () { setMode('out'); });
+  }
+
+  /* ---------- 입력 칸 만들기 ---------- */
+  function buildForms() {
+    var fb = $('#finBody');
+    FINS.forEach(function (f) {
+      fb.appendChild(el('tr', null,
+        el('th', { scope: 'row' }, el('label', { for: 'fin-' + f.id, text: f.name })),
+        el('td', { class: 'pos', text: f.pos }),
+        el('td', null, el('input', { type: 'number', id: 'fin-' + f.id, 'data-bind': 'fins.' + f.id, min: '0', max: '20', step: '1', inputmode: 'numeric' }))));
+    });
+    var ol = $('#organList');
+    ORGANS.forEach(function (o) {
+      var cb = el('input', { type: 'checkbox', id: 'found-' + o.id });
+      cb.addEventListener('change', function () { setFound(o.id, cb.checked); });
+      ol.appendChild(el('div', { class: 'organ-row' },
+        el('label', { class: 'found', for: 'found-' + o.id }, cb, '찾았어요'),
+        el('div', { class: 'nm' }, el('i', { style: 'background:' + o.color }), el('div', null, el('b', { text: o.name }), el('small', { text: o.where }))),
+        el('input', { type: 'text', id: 'note-' + o.id, 'data-bind': 'notes.' + o.id, maxlength: '120', placeholder: '내가 본 색·모양','aria-label': o.name + ' 관찰 내용', autocomplete: 'off' })));
+    });
+    var cb2 = $('#cmpBody');
+    CMP.forEach(function (c) {
+      cb2.appendChild(el('tr', null,
+        el('th', { scope: 'row', text: c.name }),
+        el('td', null, el('input', { type: 'text', id: 'cmp-' + c.id + '-a', 'data-bind': 'compare.' + c.id + '.a', maxlength: '100', 'aria-label': c.name + ' (멸치)', autocomplete: 'off' })),
+        el('td', null, el('input', { type: 'text', id: 'cmp-' + c.id + '-h', 'data-bind': 'compare.' + c.id + '.h', maxlength: '100', 'aria-label': c.name + ' (사람)', autocomplete: 'off' }))));
+    });
+  }
+
+  function fillInputs() {
+    $$('[data-bind]').forEach(function (inp) { var v = getPath(state, inp.getAttribute('data-bind')); inp.value = (typeof v === 'string') ? v : ''; });
+    ORGANS.forEach(function (o) { var cb = $('#found-' + o.id); if (cb) cb.checked = !!state.found[o.id]; });
+  }
+
+  function wireInputs() {
+    document.addEventListener('input', function (e) {
+      var p = e.target.getAttribute && e.target.getAttribute('data-bind');
+      if (!p) return;
+      var max = parseInt(e.target.getAttribute('maxlength') || '1200', 10);
+      setPath(state, p, clip(String(e.target.value), max));
+      updateStats(); saveDraft();
+    });
+    document.addEventListener('change', function (e) {
+      var p = e.target.getAttribute && e.target.getAttribute('data-bind');
+      if (!p) return;
+      setPath(state, p, clip(String(e.target.value), 1200));
+      updateStats(); saveDraft();
+    });
+  }
+
+
+  /* ---------- 진행 상황 ---------- */
+  function foundCount() { return ORGANS.filter(function (o) { return state.found[o.id]; }).length; }
+  function filledCount() { return COUNTED.filter(function (p) { var v = getPath(state, p); return typeof v === 'string' && v.trim(); }).length; }
+  function updateStats() {
+    var fc = foundCount(), pc = state.photos.length + state.microPhotos.length, wc = filledCount();
+    function put(id, n, max) { var s = $(id); s.querySelector('b').textContent = n; s.classList.toggle('done', n >= max); }
+    put('#statOrgans', fc, ORGANS.length); put('#statPhotos', pc, 2); put('#statFields', wc, COUNTED.length);
+    var items = [
+      ['학번과 이름', !!(state.info.sid.trim() && state.info.name.trim())],
+      ['해부판 사진 첨부', state.photos.length > 0],
+      ['현미경 사진 첨부', state.microPhotos.length > 0],
+      ['찾은 기관 표시', fc > 0],
+      ['결론 작성', !!state.conclusion.trim()]
+    ];
+    var ul = $('#checkList'); ul.textContent = '';
+    items.forEach(function (it) { ul.appendChild(el('li', { class: it[1] ? 'ok' : '', text: it[0] + (it[1] ? '' : ' (아직)') })); });
+  }
+
+  /* ---------- 사진 ---------- */
+  function shrink(file) {
+    return new Promise(function (resolve, reject) {
+      function draw(src, w, h, done) {
+        if (!w || !h) { done(); reject(new Error('size')); return; }
+        var k = Math.min(1, MAX_SIDE / Math.max(w, h)), cw = Math.round(w * k), ch = Math.round(h * k);
+        var c = document.createElement('canvas'); c.width = cw; c.height = ch;
+        var ctx = c.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cw, ch); ctx.drawImage(src, 0, 0, cw, ch);
+        done();
+        resolve(c.toDataURL('image/jpeg', 0.8));
+      }
+      function viaImage() {
+        var url = URL.createObjectURL(file); var im = new Image();
+        im.onload = function () { draw(im, im.naturalWidth, im.naturalHeight, function () { URL.revokeObjectURL(url); }); };
+        im.onerror = function () { URL.revokeObjectURL(url); reject(new Error('decode')); };
+        im.src = url;
+      }
+      if (window.createImageBitmap) {
+        createImageBitmap(file, { imageOrientation: 'from-image' }).then(function (bm) { draw(bm, bm.width, bm.height, function () { if (bm.close) bm.close(); }); }).catch(viaImage);
+      } else viaImage();
+    });
+  }
+
+  function setSlotFile(name, file) {
+    var sl = SLOT[name];
+    if (!file) return Promise.resolve();
+    if (!file.type || file.type.indexOf('image/') !== 0) { toast('사진 파일만 올릴 수 있어요.'); return Promise.resolve(); }
+    if (file.size > MAX_BYTES) { toast('사진 한 장은 20MB 이하만 올릴 수 있어요.'); return Promise.resolve(); }
+    return shrink(file).then(function (data) {
+      var old = state[sl.field][0] || {};
+      var p = { id: uid(), data: data, caption: old.caption || '' };
+      if (sl.mag) p.mag = old.mag || (MAGS.indexOf(state.micro.stomachMag) >= 0 ? state.micro.stomachMag : '');
+      state[sl.field] = [p];
+      renderSlot(name); saveSlot(name); updateStats();
+    }, function () { toast('이 사진은 열 수 없어요. JPG나 PNG 사진으로 다시 골라 주세요.'); });
+  }
+
+  function renderSlot(name) {
+    var sl = SLOT[name], box = document.getElementById(sl.body); box.textContent = '';
+    var p = state[sl.field][0];
+    var actions = el('div', { class: 'photo-actions' },
+      el('label', { class: 'btn', for: sl.cam }, p ? '다시 찍기' : '카메라로 찍기'),
+      el('label', { class: 'btn ghost', for: sl.file }, p ? '다른 사진 고르기' : '사진 고르기'));
+    if (!p) {
+      var drop = el('div', { class: 'drop' }, '아직 첨부한 사진이 없어요. 컴퓨터라면 사진 파일을 여기로 끌어다 놓아도 돼요.');
+      ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+      ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
+      drop.addEventListener('drop', function (e) { if (e.dataTransfer && e.dataTransfer.files.length) setSlotFile(name, e.dataTransfer.files[0]); });
+      box.appendChild(drop); box.appendChild(actions);
+      return;
+    }
+    var img = el('img', { class: 'slot-img', alt: sl.label });
+    img.src = p.data;
+    box.appendChild(img);
+    if (sl.mag) {
+      var sel = el('select', { id: 'mag-' + name, 'aria-label': '현미경 사진 배율' });
+      sel.appendChild(el('option', { value: '', text: '배율 고르기' }));
+      MAGS.forEach(function (m) { var o = el('option', { value: m, text: m === '기타 배율' ? '기타' : m }); if (m === p.mag) o.selected = true; sel.appendChild(o); });
+      sel.addEventListener('change', function () { p.mag = MAGS.indexOf(sel.value) >= 0 ? sel.value : ''; saveSlot(name); });
+      box.appendChild(sel);
+    }
+    var cap = el('input', { type: 'text', id: 'cap-' + name, maxlength: '60', placeholder: sl.mag ? '설명 (예: 다리가 달린 작은 생물 조각)' : '설명 (예: 왼쪽부터 심장, 간, 위)', 'aria-label': sl.label + ' 설명', autocomplete: 'off' });
+    cap.value = p.caption || '';
+    cap.addEventListener('input', function () { p.caption = clip(cap.value, 60); clearTimeout(cap._t); cap._t = setTimeout(function () { saveSlot(name); }, 500); });
+    box.appendChild(cap);
+    actions.appendChild(el('button', { type: 'button', class: 'btn quiet', onclick: function () { state[sl.field] = []; renderSlot(name); saveSlot(name); updateStats(); } }, '삭제'));
+    box.appendChild(actions);
+  }
+
+  function wireSlots() {
+    Object.keys(SLOT).forEach(function (name) {
+      var sl = SLOT[name];
+      [sl.cam, sl.file].forEach(function (id) {
+        var inp = document.getElementById(id);
+        inp.addEventListener('change', function () { var f = inp.files && inp.files[0]; setSlotFile(name, f).then(function () { inp.value = ''; }); });
+      });
+    });
+  }
+
+  /* ---------- 보고서 그리기 ---------- */
+  var PW = 1240, PH = 1754, M = 96, CW = PW - 2 * M, TOP = 92, BOTTOM = PH - 110;
+  var C = { ink: '#152a39', muted: '#5b6e7b', line: '#cdd7dc', accent: '#1c6286', soft: '#e7f0f5', ok: '#2b744a', paper: '#ffffff', rule: '#152a39' };
+  var F = {
+    title: '700 50px "Gowun Batang", "Nanum Myeongjo", serif',
+    h: '700 30px "Gowun Batang", "Nanum Myeongjo", serif',
+    body: '400 23px "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif',
+    bold: '700 23px "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif',
+    small: '400 19px "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif',
+    mono: '500 18px "IBM Plex Mono", ui-monospace, monospace'
+  };
+  var EMPTY = '(작성하지 않음)';
+
+  function wrap(ctx, text, maxW) {
+    var out = [];
+    String(text).split('\n').forEach(function (para) {
+      if (!para.trim()) { out.push(''); return; }
+      var line = '';
+      para.split(/(\s+)/).forEach(function (tok) {
+        if (!tok) return;
+        if (ctx.measureText(line + tok).width <= maxW) { line += tok; return; }
+        if (/^\s+$/.test(tok)) { out.push(line); line = ''; return; }
+        if (line.trim()) { out.push(line.replace(/\s+$/, '')); line = ''; }
+        Array.from(tok).forEach(function (ch) { if (ctx.measureText(line + ch).width > maxW && line) { out.push(line); line = ch; } else line += ch; });
+      });
+      if (line.trim()) out.push(line.replace(/\s+$/, ''));
+    });
+    while (out.length && out[out.length - 1] === '') out.pop();
+    return out.length ? out : [''];
+  }
+
+  function loadFonts(sample) {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    var specs = ['700 30px "Gowun Batang"', '400 23px "IBM Plex Sans KR"', '700 23px "IBM Plex Sans KR"', '500 18px "IBM Plex Mono"'];
+    var all = Promise.all(specs.map(function (s) { return document.fonts.load(s, sample).catch(function () { return null; }); }));
+    return Promise.race([all, new Promise(function (r) { setTimeout(r, 5000); })]);
+  }
+
+  function loadImg(src) { return new Promise(function (res) { var im = new Image(); im.onload = function () { res(im); }; im.onerror = function () { res(null); }; im.src = src; }); }
+
+  function v(s) { s = (typeof s === 'string') ? s.trim() : ''; return s || EMPTY; }
+
+  function buildAtoms(mctx, imgs, microImgs) {
+    var atoms = [];
+    function gap(h) { atoms.push({ h: h, gap: true, draw: function () {} }); }
+    function lines(text, font, color, lh, indent) {
+      indent = indent || 0; mctx.font = font;
+      var isEmpty = text === EMPTY;
+      wrap(mctx, text, CW - indent).forEach(function (l) {
+        atoms.push({ h: lh, draw: function (ctx, y) { ctx.font = font; ctx.fillStyle = isEmpty ? C.muted : color; ctx.fillText(l, M + indent, y + lh / 2); } });
+      });
+    }
+    function heading(no, text) {
+      atoms.push({ h: 78, keep: true, draw: function (ctx, y) {
+        ctx.font = F.mono; ctx.fillStyle = C.accent; ctx.fillText(no, M, y + 40);
+        ctx.font = F.h; ctx.fillStyle = C.ink; ctx.fillText(text, M + 52, y + 40);
+        ctx.fillStyle = C.rule; ctx.fillRect(M, y + 66, CW, 2);
+      } });
+      gap(10);
+    }
+    function sub(text) { atoms.push({ h: 46, keep: true, draw: function (ctx, y) { ctx.font = F.bold; ctx.fillStyle = C.accent; ctx.fillText(text, M, y + 26); } }); }
+    function table(cols, rows, opts) {
+      opts = opts || {};
+      var lh = 32, pad = 12;
+      var widths = cols.map(function (c) { return Math.round(CW * c.w); });
+      var xs = []; var acc = M; widths.forEach(function (w) { xs.push(acc); acc += w; });
+      var header = { h: 46, keep: true, draw: function (ctx, y) {
+        ctx.fillStyle = C.soft; ctx.fillRect(M, y, CW, 46);
+        ctx.font = F.small; ctx.fillStyle = C.accent;
+        cols.forEach(function (c, i) { ctx.fillText(c.t, xs[i] + pad, y + 23); });
+        ctx.fillStyle = C.rule; ctx.fillRect(M, y + 45, CW, 1.5);
+      } };
+      atoms.push(header);
+      rows.forEach(function (r) {
+        var cells = r.map(function (txt, i) {
+          var font = (i === 0 && opts.boldFirst) ? F.bold : F.body; mctx.font = font;
+          return { font: font, lines: wrap(mctx, txt, widths[i] - pad * 2), muted: txt === EMPTY || txt === '—', color: (opts.colorCol === i) ? (txt === '✓' ? C.ok : C.muted) : null };
+        });
+        var h = Math.max.apply(null, cells.map(function (c) { return c.lines.length; })) * lh + pad * 2;
+        atoms.push({ h: h, header: header, draw: function (ctx, y) {
+          cells.forEach(function (c, i) {
+            ctx.font = c.font; ctx.fillStyle = c.color || (c.muted ? C.muted : C.ink);
+            c.lines.forEach(function (l, k) { ctx.fillText(l, xs[i] + pad, y + pad + lh * k + lh / 2); });
+          });
+          ctx.fillStyle = C.line; ctx.fillRect(M, y + h - 1, CW, 1);
+        } });
+      });
+    }
+
+    var st = state;
+    // 표지 머리
+    atoms.push({ h: 210, draw: function (ctx, y) {
+      ctx.font = F.mono; ctx.fillStyle = C.accent; ctx.fillText('과학 탐구 실험 보고서', M, y + 14);
+      ctx.font = F.title; ctx.fillStyle = C.ink; ctx.fillText('멸치 해부 실험 보고서', M, y + 74);
+      ctx.fillStyle = C.soft; ctx.fillRect(M, y + 118, CW, 72);
+      var items = [['학번', st.info.sid], ['이름', st.info.name], ['실험 날짜', st.info.date]];
+      var cw = CW / 3;
+      items.forEach(function (it, i) {
+        var x = M + 20 + cw * i;
+        ctx.font = F.small; ctx.fillStyle = C.muted; ctx.fillText(it[0], x, y + 154);
+        var w = ctx.measureText(it[0]).width;
+        ctx.font = F.bold; ctx.fillStyle = (it[1] && it[1].trim()) ? C.ink : C.muted; ctx.fillText((it[1] && it[1].trim()) ? it[1].trim() : '-', x + w + 14, y + 154);
+      });
+    } });
+    if (st.info.team.trim()) lines('모둠원: ' + st.info.team.trim(), F.small, C.muted, 32);
+    gap(20);
+
+    heading('01', '탐구 목표');
+    lines(GOAL, F.body, C.ink, 36);
+    gap(24);
+
+    heading('02', '실험 과정');
+    STEPS.forEach(function (s, i) { lines((i + 1) + '. ' + s, F.body, C.ink, 36); });
+    gap(24);
+
+    heading('03', '관찰 결과');
+    sub('지느러미 개수');
+    table(FINS.map(function (f) { return { t: f.name, w: 1 / FINS.length }; }), [FINS.map(function (f) { var x = (st.fins[f.id] || '').trim(); return x ? x + '개' : '—'; })]);
+    gap(18);
+    sub('몸속 기관 관찰 (' + foundCount() + ' / ' + ORGANS.length + '개 찾음)');
+    table([{ t: '기관', w: 0.27 }, { t: '찾음', w: 0.11 }, { t: '색·모양·특징', w: 0.62 }],
+      ORGANS.map(function (o) { return [o.name, st.found[o.id] ? '✓' : '—', (st.notes[o.id] || '').trim() || (st.found[o.id] ? EMPTY : '—')]; }),
+      { boldFirst: true, colorCol: 1 });
+    gap(18);
+    sub('생식소로 본 암수');
+    lines(v(st.measure.sex), F.body, C.ink, 36);
+    gap(18);
+    sub('위 내용물 관찰 (맨눈·돋보기)');
+    lines(v(st.stomachNote), F.body, C.ink, 36);
+    gap(18);
+
+    sub('광학 현미경 관찰');
+    lines('척수' + (st.micro.cordMag ? ' (' + st.micro.cordMag + ')' : ''), F.bold, C.ink, 36);
+    lines(v(st.micro.cordNote), F.body, C.ink, 36, 34);
+    gap(10);
+    lines('위 내용물' + (st.micro.stomachMag ? ' (' + st.micro.stomachMag + ')' : ''), F.bold, C.ink, 36);
+    lines(v(st.micro.stomachNote), F.body, C.ink, 36, 34);
+    gap(18);
+    var att = imgs.map(function (x) { return { photo: x.photo, img: x.img, label: '사진 1 · 해부판 위 내용물' }; })
+      .concat(microImgs.map(function (x) { return { photo: x.photo, img: x.img, label: '사진 2 · 현미경으로 관찰한 위 내용물' + (x.photo.mag ? ' (' + x.photo.mag + ')' : '') }; }));
+    if (att.length) {
+      sub('결과 사진');
+      photoRows(att, function (item) { return item.label + (item.photo.caption.trim() ? ' — ' + item.photo.caption.trim() : ''); });
+      gap(12);
+    }
+
+    function photoRows(list, capText) {
+      var cellW = (CW - 28) / 2, imgH = Math.round(cellW * 0.75);
+      for (var i = 0; i < list.length; i += 2) {
+        (function (pair, start) {
+          mctx.font = F.small;
+          var caps = pair.map(function (p) { return wrap(mctx, capText(p), cellW).slice(0, 2); });
+          var capH = Math.max.apply(null, caps.map(function (c) { return c.length; })) * 28;
+          var h = imgH + 12 + capH + 24;
+          atoms.push({ h: h, draw: function (ctx, y) {
+            pair.forEach(function (p, k) {
+              var x = M + k * (cellW + 28);
+              ctx.fillStyle = '#eef2f3'; ctx.fillRect(x, y, cellW, imgH);
+              if (p.img) {
+                var iw = p.img.naturalWidth, ih = p.img.naturalHeight, s = Math.min(cellW / iw, imgH / ih);
+                var dw = iw * s, dh = ih * s; ctx.drawImage(p.img, x + (cellW - dw) / 2, y + (imgH - dh) / 2, dw, dh);
+              }
+              ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.strokeRect(x + .5, y + .5, cellW - 1, imgH - 1);
+              ctx.font = F.small; ctx.fillStyle = C.ink;
+              caps[k].forEach(function (l, j) { ctx.fillText(l, x, y + imgH + 12 + 28 * j + 14); });
+            });
+          } });
+        })(list.slice(i, i + 2), i);
+      }
+    }
+
+    heading('04', '멸치와 사람 비교');
+    table([{ t: '비교할 점', w: 0.3 }, { t: '멸치', w: 0.35 }, { t: '사람', w: 0.35 }],
+      CMP.map(function (c) { return [c.name, v(st.compare[c.id].a), v(st.compare[c.id].h)]; }), { boldFirst: true });
+    gap(24);
+
+    heading('05', '탐구 질문');
+    QKEYS.forEach(function (k, i) {
+      lines('Q' + (i + 1) + '. ' + Q[k], F.bold, C.ink, 36);
+      lines(v(st[k]), F.body, C.ink, 36, 34);
+      gap(14);
+    });
+    gap(10);
+
+    heading('06', '결론');
+    lines(v(st.conclusion), F.body, C.ink, 36);
+    gap(24);
+
+    heading('07', '느낀 점');
+    lines(v(st.reflection), F.body, C.ink, 36);
+    return atoms;
+  }
+
+  function paginate(atoms) {
+    var pages = [], cur = [], y = TOP;
+    for (var i = 0; i < atoms.length; i++) {
+      var a = atoms[i], need = a.h;
+      if (a.keep) { for (var j = i + 1; j < atoms.length; j++) { need += atoms[j].h; if (!atoms[j].keep && !atoms[j].gap) break; } }
+      if (y + need > BOTTOM && cur.length) {
+        pages.push(cur); cur = []; y = TOP;
+        if (a.header && a !== a.header) { cur.push({ a: a.header, y: y }); y += a.header.h; }
+      }
+      if (a.gap && cur.length === 0) continue;
+      cur.push({ a: a, y: y }); y += a.h;
+    }
+    if (cur.length) pages.push(cur);
+    return pages;
+  }
+
+  function buildPages() {
+    var sample = [GOAL, STEPS.join(' '), JSON.stringify(state.info), JSON.stringify(state.notes), JSON.stringify(state.compare), state.stomachNote, state.q1, state.q2, state.q3, state.q4, state.q5, state.conclusion, state.reflection, QKEYS.map(function (k) { return Q[k]; }).join(' '), ORGANS.map(function (o) { return o.name; }).join(''), FINS.map(function (f) { return f.name; }).join(''), CMP.map(function (c) { return c.name; }).join(''), state.photos.map(function (p) { return p.caption; }).join(''), JSON.stringify(state.micro), state.microPhotos.map(function (p) { return p.mag + p.caption; }).join(''), '광학 현미경 관찰 척수 배율 현미경 사진 해부판 맨눈 돋보기 과학 탐구 실험 보고서 멸치 해부 학번 이름 날짜 모둠원 목표 과정 관찰 결과 생식소 암수 지느러미 개수 기관 찾음 색·모양·특징 위 내용물 사진 사람 비교 질문 결론 느낀 점 작성하지 않음 쪽 0123456789 ✓—·()/%.,:-'].join(' ');
+    return loadFonts(sample).then(function () {
+      function load(list) { return Promise.all(list.map(function (p) { return loadImg(p.data).then(function (img) { return { photo: p, img: img }; }); })); }
+      return Promise.all([load(state.photos), load(state.microPhotos)]);
+    }).then(function (both) {
+      var imgs = both[0], microImgs = both[1];
+      var mctx = document.createElement('canvas').getContext('2d'); mctx.textBaseline = 'middle';
+      var pages = paginate(buildAtoms(mctx, imgs, microImgs));
+      var who = [state.info.sid.trim(), state.info.name.trim()].filter(Boolean).join(' ');
+      return pages.map(function (items, pi) {
+        var c = document.createElement('canvas'); c.width = PW; c.height = PH;
+        var ctx = c.getContext('2d'); ctx.textBaseline = 'middle';
+        ctx.fillStyle = C.paper; ctx.fillRect(0, 0, PW, PH);
+        if (pi > 0) { ctx.font = F.mono; ctx.fillStyle = C.muted; ctx.fillText('멸치 해부 실험 보고서' + (who ? ' · ' + who : ''), M, 52); ctx.fillStyle = C.line; ctx.fillRect(M, 70, CW, 1); }
+        items.forEach(function (it) { it.a.draw(ctx, it.y); });
+        ctx.fillStyle = C.line; ctx.fillRect(M, PH - 78, CW, 1);
+        ctx.font = F.mono; ctx.fillStyle = C.muted;
+        var pn = (pi + 1) + ' / ' + pages.length; ctx.fillText(pn, PW - M - ctx.measureText(pn).width, PH - 50);
+        return c;
+      });
+    });
+  }
+
+  function toBlob(canvas, q) { return new Promise(function (res, rej) { canvas.toBlob(function (b) { if (b) res(b); else rej(new Error('blob')); }, 'image/jpeg', q); }); }
+
+  function makePdf(canvases) {
+    return Promise.all(canvases.map(function (c) { return toBlob(c, 0.9).then(function (b) { return b.arrayBuffer(); }); })).then(function (bufs) {
+      var enc = new TextEncoder(), parts = [], offset = 0, offs = [];
+      function push(d) { var u = (typeof d === 'string') ? enc.encode(d) : d; parts.push(u); offset += u.length; }
+      function obj(n) { offs[n] = offset; push(n + ' 0 obj\n'); }
+      var n = bufs.length, W = '595.28', H = '841.89';
+      push('%PDF-1.4\n'); push(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+      obj(1); push('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+      var kids = []; for (var i = 0; i < n; i++) kids.push((3 + 3 * i) + ' 0 R');
+      obj(2); push('<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n + ' >>\nendobj\n');
+      bufs.forEach(function (buf, i) {
+        var pg = 3 + 3 * i, im = pg + 1, ct = pg + 2, bytes = new Uint8Array(buf);
+        obj(pg); push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + W + ' ' + H + '] /Resources << /XObject << /Im' + i + ' ' + im + ' 0 R >> >> /Contents ' + ct + ' 0 R >>\nendobj\n');
+        obj(im); push('<< /Type /XObject /Subtype /Image /Width ' + PW + ' /Height ' + PH + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + bytes.length + ' >>\nstream\n'); push(bytes); push('\nendstream\nendobj\n');
+        var cs = 'q ' + W + ' 0 0 ' + H + ' 0 0 cm /Im' + i + ' Do Q';
+        obj(ct); push('<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream\nendobj\n');
+      });
+      var xref = offset, total = 3 + 3 * n;
+      var x = 'xref\n0 ' + total + '\n0000000000 65535 f \n';
+      for (var k = 1; k < total; k++) x += String(offs[k]).padStart(10, '0') + ' 00000 n \n';
+      push(x); push('trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+      return new Blob(parts, { type: 'application/pdf' });
+    });
+  }
+
+  function makeLongJpg(canvases) {
+    var scale = canvases.length > 7 ? 7 / canvases.length : 1;
+    var w = Math.round(PW * scale), h = Math.round(PH * scale);
+    var c = document.createElement('canvas'); c.width = w; c.height = h * canvases.length;
+    var ctx = c.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+    canvases.forEach(function (p, i) { ctx.drawImage(p, 0, h * i, w, h); if (i > 0) { ctx.fillStyle = '#cdd7dc'; ctx.fillRect(0, h * i, w, 2); } });
+    return toBlob(c, 0.88);
+  }
+
+  function fileBase() {
+    var s = [state.info.sid.trim(), state.info.name.trim()].filter(Boolean).join('_') || '이름없음';
+    return ('멸치해부보고서_' + s).replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').slice(0, 80);
+  }
+
+  var dlPromise = null;
+  function getDownloads() {
+    if (!dlPromise) {
+      dlPromise = (window.claude && typeof window.claude.use === 'function')
+        ? Promise.resolve().then(function () { return window.claude.use('downloads'); }).catch(function () { return null; })
+        : Promise.resolve(null);
+    }
+    return dlPromise;
+  }
+
+  function saveBlob(blob, filename) {
+    return getDownloads().then(function (dl) {
+      if (dl) {
+        return dl.save({ filename: filename, data: blob }).then(function () { toast('저장했어요. 파일을 선생님이 알려 준 곳에 제출하세요.'); }, function (err) {
+          var code = err && err.code;
+          if (code === 'declined') { toast('저장을 취소했어요.'); return; }
+          if (code === 'rate_limited') { toast('저장 창이 이미 열려 있어요. 잠시 뒤 다시 눌러 주세요.'); return; }
+          anchorSave(blob, filename);
+        });
+      }
+      anchorSave(blob, filename);
+    });
+  }
+  function anchorSave(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var a = el('a', { href: url, download: filename }); a.style.display = 'none';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    toast('저장 창이 뜨지 않으면 미리보기 이미지를 길게 눌러 저장하세요.');
+  }
+
+  var busy = false;
+  function withBusy(btn, label, fn) {
+    if (busy) return; busy = true;
+    var old = btn.textContent; btn.textContent = label; btn.disabled = true;
+    Promise.resolve().then(fn).catch(function () { toast('보고서를 만들지 못했어요. 사진 수를 줄이고 다시 시도해 주세요.'); })
+      .then(function () { busy = false; btn.textContent = old; btn.disabled = false; });
+  }
+
+  function showPreview(canvases) {
+    var box = $('#preview');
+    $$('img', box).forEach(function (im) { if (im.src.indexOf('blob:') === 0) URL.revokeObjectURL(im.src); });
+    box.textContent = '';
+    return Promise.all(canvases.map(function (c) { return toBlob(c, 0.86); })).then(function (blobs) {
+      blobs.forEach(function (b, i) { var im = el('img', { alt: '보고서 ' + (i + 1) + '쪽 미리보기' }); im.src = URL.createObjectURL(b); box.appendChild(im); });
+      box.appendChild(el('p', { text: '전체 ' + blobs.length + '쪽 · 휴대폰에서는 이미지를 길게 눌러 저장할 수 있어요.' }));
+    });
+  }
+
+  function reportText() {
+    var s = state, out = [];
+    out.push('[멸치 해부 실험 보고서]');
+    out.push('학번: ' + (s.info.sid || '-') + ' / 이름: ' + (s.info.name || '-') + ' / 실험 날짜: ' + (s.info.date || '-') + (s.info.team ? ' / 모둠원: ' + s.info.team : ''));
+    out.push('', '1. 탐구 목표', GOAL, '', '2. 실험 과정');
+    STEPS.forEach(function (x, i) { out.push((i + 1) + '. ' + x); });
+    out.push('', '3. 관찰 결과');
+    out.push('- 지느러미: ' + FINS.map(function (f) { return f.name + ' ' + ((s.fins[f.id] || '').trim() ? s.fins[f.id] + '개' : '-'); }).join(', '));
+    out.push('- 몸속 기관 (' + foundCount() + '/' + ORGANS.length + '개 찾음)');
+    ORGANS.forEach(function (o) { out.push('  ' + (s.found[o.id] ? '✓ ' : '- ') + o.name + ((s.notes[o.id] || '').trim() ? ': ' + s.notes[o.id].trim() : '')); });
+    out.push('- 생식소로 본 암수: ' + v(s.measure.sex));
+    out.push('- 위 내용물(맨눈·돋보기): ' + v(s.stomachNote));
+    out.push('- 광학 현미경 · 척수' + (s.micro.cordMag ? ' (' + s.micro.cordMag + ')' : '') + ': ' + v(s.micro.cordNote));
+    out.push('- 광학 현미경 · 위 내용물' + (s.micro.stomachMag ? ' (' + s.micro.stomachMag + ')' : '') + ': ' + v(s.micro.stomachNote));
+    out.push('- 첨부 사진: 해부판 위 내용물 ' + (s.photos.length ? '1장' : '없음') + ', 현미경으로 관찰한 위 내용물 ' + (s.microPhotos.length ? '1장' : '없음') + ' (사진은 따로 첨부)');
+    out.push('', '4. 멸치와 사람 비교');
+    CMP.forEach(function (c) { out.push('- ' + c.name + ': 멸치 ' + v(s.compare[c.id].a) + ' / 사람 ' + v(s.compare[c.id].h)); });
+    out.push('', '5. 탐구 질문');
+    QKEYS.forEach(function (k, i) { out.push('Q' + (i + 1) + '. ' + Q[k], '→ ' + v(s[k])); });
+    out.push('', '6. 결론', v(s.conclusion), '', '7. 느낀 점', v(s.reflection));
+    return out.join('\n');
+  }
+
+  /* ---------- 선생님께 제출 ---------- */
+  var SUBMIT_ERRORS = {
+    code: '제출 코드가 맞지 않아요. 선생님이 알려 준 코드를 다시 확인해 주세요.',
+    closed: '지금은 제출을 받지 않고 있어요. 선생님께 여쭤보세요.',
+    sid: '학번은 숫자로만 적어 주세요.',
+    name: '이름을 적어 주세요.',
+    bad_file: '사진이나 보고서 파일에 문제가 있어요. 사진을 다시 올린 뒤 제출해 주세요.',
+    too_large: '파일이 너무 커요. 사진을 다시 찍어 올린 뒤 제출해 주세요.',
+    busy: '지금 제출이 몰려 있어요. 1~2분 뒤에 다시 눌러 주세요.',
+    not_ready: '선생님 쪽 준비가 아직 끝나지 않았어요. 선생님께 알려 주세요.',
+    server: '제출하지 못했어요. 잠시 뒤 다시 눌러 주세요.'
+  };
+  function inClaudeFrame() { return !!(window.claude && typeof window.claude.use === 'function'); }
+  function submitReady() { return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(SUBMIT_URL); }
+  function setSubmitStatus(msg, kind) { var st = $('#submitStatus'); st.textContent = msg; st.className = 'submit-status' + (kind ? ' ' + kind : ''); }
+  function blobToBase64(blob) {
+    return new Promise(function (res, rej) { var fr = new FileReader(); fr.onload = function () { var r = String(fr.result); res(r.slice(r.indexOf(',') + 1)); }; fr.onerror = rej; fr.readAsDataURL(blob); });
+  }
+  function photoBase64(p) { return (p && typeof p.data === 'string') ? p.data.slice(p.data.indexOf(',') + 1) : ''; }
+
+  function submissionRecord() {
+    var s = state;
+    function withMag(mag, note) { return (mag ? '[' + mag + '] ' : '') + (note || '').trim(); }
+    var b = s.photos[0], m = s.microPhotos[0];
+    return {
+      date: s.info.date, team: s.info.team.trim(), foundCount: foundCount(),
+      found: ORGANS.filter(function (o) { return s.found[o.id]; }).map(function (o) { return o.name; }).join(', '),
+      notes: ORGANS.filter(function (o) { return (s.notes[o.id] || '').trim(); }).map(function (o) { return o.name + ': ' + s.notes[o.id].trim(); }).join('\n'),
+      sex: s.measure.sex,
+      fins: FINS.map(function (f) { var x = (s.fins[f.id] || '').trim(); return f.name + ' ' + (x ? x + '개' : '-'); }).join(', '),
+      stomach: s.stomachNote.trim(),
+      cord: withMag(s.micro.cordMag, s.micro.cordNote),
+      microStomach: withMag(s.micro.stomachMag, s.micro.stomachNote),
+      compare: CMP.map(function (c) { return c.name + ': 멸치 ' + (s.compare[c.id].a.trim() || '-') + ' / 사람 ' + (s.compare[c.id].h.trim() || '-'); }).join('\n'),
+      q1: s.q1.trim(), q2: s.q2.trim(), q3: s.q3.trim(), q4: s.q4.trim(), q5: s.q5.trim(),
+      conclusion: s.conclusion.trim(), reflection: s.reflection.trim(),
+      photoNotes: [b ? '해부판: ' + (b.caption || '-') : '', m ? '현미경' + (m.mag ? '(' + m.mag + ')' : '') + ': ' + (m.caption || '-') : ''].filter(Boolean).join(' / ')
+    };
+  }
+
+  var sending = false, confirmNoPhoto = false;
+  function submitReport() {
+    if (sending) return;
+    if (inClaudeFrame()) { setSubmitStatus('이 주소에서는 제출할 수 없어요. 선생님이 알려 준 주소로 다시 접속해 주세요.', 'bad'); return; }
+    if (!submitReady()) { setSubmitStatus('제출 기능이 아직 준비되지 않았어요. 선생님께 알려 주세요.', 'bad'); return; }
+    var sid = state.info.sid.trim(), name = state.info.name.trim(), code = $('#f-code').value.replace(/\s+/g, '').toUpperCase();
+    if (!/^[0-9]{3,10}$/.test(sid)) { setSubmitStatus('03 기본 정보에 학번을 숫자로만 적어 주세요.', 'bad'); $('#f-sid').focus(); return; }
+    if (!name) { setSubmitStatus('03 기본 정보에 이름을 적어 주세요.', 'bad'); $('#f-name').focus(); return; }
+    if (!code) { setSubmitStatus('선생님이 알려 준 제출 코드를 적어 주세요.', 'bad'); $('#f-code').focus(); return; }
+    var missing = [];
+    if (!state.photos.length) missing.push('사진 1(해부판)');
+    if (!state.microPhotos.length) missing.push('사진 2(현미경)');
+    if (missing.length && !confirmNoPhoto) { confirmNoPhoto = true; setSubmitStatus(missing.join(', ') + '이 아직 없어요. 그래도 제출하려면 한 번 더 누르세요.', 'bad'); return; }
+    confirmNoPhoto = false;
+    sending = true;
+    var btn = $('#btnSubmit'); btn.disabled = true; btn.textContent = '보내는 중…';
+    setSubmitStatus('보고서를 만들어 보내고 있어요. 창을 닫지 말고 잠시 기다려 주세요.');
+    buildPages().then(makePdf).then(blobToBase64).then(function (pdf) {
+      var payload = { code: code, sid: sid, name: name, record: submissionRecord(), boardPhoto: photoBase64(state.photos[0]), microPhoto: photoBase64(state.microPhotos[0]), pdf: pdf };
+      var ctrl = window.AbortController ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 90000);
+      return fetch(SUBMIT_URL, { method: 'POST', body: JSON.stringify(payload), signal: ctrl ? ctrl.signal : undefined })
+        .then(function (r) { return r.json(); })
+        .then(function (res) { clearTimeout(timer); return res; }, function (err) { clearTimeout(timer); throw err; });
+    }).then(function (res) {
+      if (res && res.ok) {
+        state.lastSubmit = clip(String(res.time || ''), 30); saveDraft();
+        setSubmitStatus('제출했어요 ✓ ' + state.lastSubmit + ' 선생님께 전달됐어요.', 'ok');
+      } else {
+        setSubmitStatus(SUBMIT_ERRORS[res && res.error] || SUBMIT_ERRORS.server, 'bad');
+      }
+    }).catch(function () {
+      setSubmitStatus('보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.', 'bad');
+    }).then(function () { sending = false; btn.disabled = false; btn.textContent = '선생님께 제출'; });
+  }
+
+  function wireSubmit() {
+    $('#btnSubmit').addEventListener('click', submitReport);
+    $('#f-code').addEventListener('input', function () { confirmNoPhoto = false; });
+    if (!submitReady()) setSubmitStatus('제출 기능은 선생님이 준비를 마치면 쓸 수 있어요. 그전에는 아래에서 PDF로 저장해 두세요.');
+    else if (state.lastSubmit) setSubmitStatus('마지막 제출: ' + state.lastSubmit + ' (다시 제출하면 새 기록이 하나 더 저장돼요)', 'ok');
+  }
+
+  function wireFinish() {
+    $('#btnPdf').addEventListener('click', function () {
+      var btn = this;
+      withBusy(btn, 'PDF 만드는 중…', function () { return buildPages().then(function (cs) { return showPreview(cs).then(function () { return makePdf(cs); }); }).then(function (pdf) { return saveBlob(pdf, fileBase() + '.pdf'); }); });
+    });
+    $('#btnJpg').addEventListener('click', function () {
+      var btn = this;
+      withBusy(btn, '이미지 만드는 중…', function () { return buildPages().then(function (cs) { return showPreview(cs).then(function () { return makeLongJpg(cs); }); }).then(function (jpg) { return saveBlob(jpg, fileBase() + '.jpg'); }); });
+    });
+    $('#btnPreview').addEventListener('click', function () {
+      var btn = this;
+      withBusy(btn, '만드는 중…', function () { return buildPages().then(showPreview).then(function () { $('#preview').scrollIntoView({ behavior: 'smooth', block: 'start' }); }); });
+    });
+    $('#btnPrint').addEventListener('click', function () {
+      var btn = this;
+      withBusy(btn, '준비 중…', function () { return buildPages().then(showPreview).then(function () { setTimeout(function () { try { window.print(); } catch (e) { toast('이 화면에서는 인쇄할 수 없어요.'); } }, 300); }); });
+    });
+    $('#btnCopy').addEventListener('click', function () {
+      var text = reportText();
+      var box = $('#copyBox'), ta = $('#copyText');
+      function manual() { ta.value = text; box.hidden = false; ta.focus(); ta.select(); toast('아래 글을 길게 눌러 복사하세요.'); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { toast('보고서 글을 복사했어요. 사진은 따로 첨부하세요.'); }, manual);
+      } else manual();
+    });
+    try { if (window.self === window.top) $('#btnPrint').hidden = false; } catch (e) { /* 다른 출처의 틀 안 */ }
+  }
+
+  function wireJump() {
+    $$('[data-go]').forEach(function (b) {
+      b.addEventListener('click', function () { var t = document.getElementById(b.getAttribute('data-go')); if (t) t.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
+    });
+  }
+
+  /* ---------- 시작 ---------- */
+  restore();
+  buildForms();
+  fillInputs();
+  buildDecor();
+  wireDiagram();
+  wireInputs();
+  wireSlots();
+  wireFinish();
+  wireJump();
+  wireSubmit();
+  renderSlot('board');
+  renderSlot('micro');
+  if (state.photos.length || state.microPhotos.length) saveSlot('board');
+  updateLabels();
+  setMode('in');
+  select('heart');
+  updateStats();
+  getDownloads();
+})();
+</script>
+</body>
+</html>
